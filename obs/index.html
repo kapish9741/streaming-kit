@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CCT OBS Graphics</title>
+  <style>
+    :root { --bg:#032a35; --ink:#fff; --muted:#9fc1c9; --red:#f02d3a; --card:#05404f; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui, sans-serif; }
+    main { max-width:760px; margin:0 auto; padding:40px 16px; }
+    h1 { margin:0 0 4px; font-size:28px; } p { color:var(--muted); margin:0 0 24px; }
+    a.card { display:block; background:var(--card); border-left:6px solid var(--red); padding:14px 18px; margin:0 0 12px; color:var(--ink); text-decoration:none; }
+    a.card b { display:block; font-size:18px; } a.card span { color:var(--muted); font-size:14px; word-break:break-all; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>CCT broadcast graphics</h1>
+    <p>Paste a page's link into an OBS Browser Source, width 1920, height 1080. Every page loops forever.</p>
+    <a class="card" href="reel.html"><b>Full-screen reel</b><span>Schedule, standings, winner, repeat</span></a>
+    <a class="card" href="schedule.html"><b>Match schedule</b><span>Loops on its own</span></a>
+    <a class="card" href="standings.html"><b>Overall standings</b><span>Loops on its own</span></a>
+    <a class="card" href="winner.html"><b>Match winner</b><span>Loops on its own</span></a>
+    <a class="card" href="lower-third.html"><b>Caster lower third</b><span>Transparent background</span></a>
+  </main>
+  <script>
+    document.querySelectorAll("a.card span").forEach(function (s, i) {
+      s.textContent = new URL(s.parentNode.getAttribute("href"), location.href).href;
+    });
+  </script>
+</body>
+</html>

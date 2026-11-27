@@ -1,0 +1,182 @@
+<template>
+  <style>
+    @font-face { font-family: "Anton CCT"; src: url("assets/fonts/Anton-Regular.ttf"); font-weight: 400; }
+    @font-face { font-family: "Chakra Petch"; src: url("assets/fonts/ChakraPetch-SemiBold.ttf"); font-weight: 600; }
+    @font-face { font-family: "Chakra Petch"; src: url("assets/fonts/ChakraPetch-Bold.ttf"); font-weight: 700; }
+    @font-face { font-family: "Chakra Petch"; src: url("assets/fonts/ChakraPetch-SemiBoldItalic.ttf"); font-weight: 600; font-style: italic; }
+    @font-face { font-family: "Chakra Petch"; src: url("assets/fonts/ChakraPetch-BoldItalic.ttf"); font-weight: 700; font-style: italic; }
+    #root { position:absolute; inset:0; overflow:hidden; --red:#f02d3a; --teal:#05404f; --teal-deep:#032a35; --teal-light:#135968; --white:#ffffff; --ink:#07090a; --ghost:#f3f5f7; font-family:"Chakra Petch",sans-serif; color:var(--white); }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    .abs, .stage { position:absolute; }
+    .stage { inset:0; overflow:hidden; }
+    img { display:block; position:absolute; left:0; top:0; width:100%; height:100%; }
+    .anton { font-family:"Anton CCT",sans-serif; font-weight:400; line-height:normal; white-space:nowrap; }
+    .b { font-weight:700; line-height:normal; white-space:nowrap; }
+    .sb { font-weight:600; line-height:normal; white-space:nowrap; }
+    .c { text-align:center; }
+    .r { text-align:right; }
+    .mask { overflow:hidden; }
+    .ghost { position:absolute; font-family:"Anton CCT",sans-serif; font-size:640px; line-height:760px; white-space:nowrap; }
+    .strip { position:absolute; top:0; width:40px; height:1080px; background:var(--red); overflow:hidden; }
+    .strip-run { position:absolute; inset:0; }
+    .strip-run span { position:absolute; left:8.5px; width:23px; height:216px; display:flex; align-items:center; justify-content:center; }
+    .strip-run i { font-style:normal; flex:none; transform:rotate(90deg); font-weight:700; font-size:18px; letter-spacing:.36px; white-space:nowrap; line-height:normal; }
+    .cover { position:absolute; left:-800px; top:0; width:3200px; height:1080px; z-index:50; }
+    .cover div { position:absolute; inset:0; }
+    .cov-in .c1 { background:var(--teal-deep); clip-path:polygon(220px 100%,540px 0,100% 0,100% 100%); }
+    .cov-in .c2 { background:var(--red); clip-path:polygon(60px 100%,380px 0,541px 0,221px 100%); }
+    .cov-in .c3 { background:var(--teal-light); clip-path:polygon(0 100%,320px 0,381px 0,61px 100%); }
+    .cov-out .c1 { background:var(--teal-deep); clip-path:polygon(0 0,0 100%,2660px 100%,2980px 0); }
+    .cov-out .c2 { background:var(--red); clip-path:polygon(2659px 100%,2979px 0,3140px 0,2820px 100%); }
+    .cov-out .c3 { background:var(--teal-light); clip-path:polygon(2819px 100%,3139px 0,3200px 0,2880px 100%); }
+    .live { position:absolute; display:flex; align-items:center; gap:11.414px; padding:4.67px 23.351px; border-radius:14.011px; background:var(--teal); font-weight:600; font-style:italic; font-size:26.389px; line-height:normal; white-space:nowrap; }
+    .live img { position:relative; flex:none; }
+    .partners { position:absolute; width:339.143px; height:104px; }
+    .row { position:absolute; left:90px; width:1740px; height:60px; }
+    .row .fill { position:absolute; inset:0; transform-origin:0 50%; }
+    .row .plate { position:absolute; left:0; top:0; height:60px; background:var(--red); }
+    .row .t { position:absolute; }
+    .row .dv { position:absolute; top:14px; width:2px; height:32px; background:var(--white); }
+  </style>
+  <div style="--m3_idp: 9:30 – 9:40 PM; --m1_label: RONDO; --m2_label: ERANGEL; --m3_label: ERANGEL; --m5_label: MIRAMAR; --m4_label: ERAGEL; --m6_label: MIRAMAR" data-hf-id="hf-fjsp" id="root" data-composition-id="schedule" data-width="1920" data-height="1080" data-fps="60" data-composition-variables="[{&quot;id&quot;:&quot;m1_label&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Match 1 label&quot;,&quot;default&quot;:&quot;RONDO&quot;},{&quot;id&quot;:&quot;m1_idp&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Match 1 IDP&quot;,&quot;default&quot;:&quot;7:30 – 7:40 PM&quot;},{&quot;id&quot;:&quot;m1_time&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Match 1 time&quot;,&quot;default&quot;:&quot;7:40 – 8:10 PM&quot;},{&quot;id&quot;:&quot;m1_buffer&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Match 1 buffer&quot;,&quot;default&quot;:&quot;8:10 – 8:20 PM&quot;},{&quot;id&quot;:&quot;m2_label&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Match 2 label&quot;,&quot;default&quot;:&quot;ERANGEL&quot;},{&quot;id&quot;:&quot;m2_idp&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Match 2 IDP&quot;,&quot;default&quot;:&quot;8:20 – 8:30 PM&quot;},{&quot;id&quot;:&quot;m2_time&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Match 2 time&quot;,&quot;default&quot;:&quot;8:30 – 9:00 PM&quot;},{&quot;id&quot;:&quot;m2_buffer&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Match 2 buffer&quot;,&quot;default&quot;:&quot;—&quot;},{&quot;id&quot;:&quot;break_label&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Break label&quot;,&quot;default&quot;:&quot;DINNER BREAK&quot;},{&quot;id&quot;:&quot;break_time&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Break time&quot;,&quot;default&quot;:&quot;9:00 – 9:30 PM  (30 MINUTES)&quot;},{&quot;id&quot;:&quot;m3_label&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Match 3 label&quot;,&quot;default&quot;:&quot;ERANGEL&quot;},{&quot;id&quot;:&quot;m3_idp&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Match 3 IDP&quot;,&quot;default&quot;:&quot;9:30 – 9:40 PM&quot;},{&quot;id&quot;:&quot;m3_time&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Match 3 time&quot;,&quot;default&quot;:&quot;9:40 – 10:10 PM&quot;},{&quot;id&quot;:&quot;m3_buffer&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Match 3 buffer&quot;,&quot;default&quot;:&quot;10:10 – 10:20 PM&quot;},{&quot;id&quot;:&quot;m4_label&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Match 4 label&quot;,&quot;default&quot;:&quot;ERAGEL&quot;},{&quot;id&quot;:&quot;m4_idp&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Match 4 IDP&quot;,&quot;default&quot;:&quot;10:20 – 10:30 PM&quot;},{&quot;id&quot;:&quot;m4_time&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Match 4 time&quot;,&quot;default&quot;:&quot;10:30 – 11:00 PM&quot;},{&quot;id&quot;:&quot;m4_buffer&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Match 4 buffer&quot;,&quot;default&quot;:&quot;11:00 – 11:10 PM&quot;},{&quot;id&quot;:&quot;m5_label&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Match 5 label&quot;,&quot;default&quot;:&quot;MIRAMAR&quot;},{&quot;id&quot;:&quot;m5_idp&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Match 5 IDP&quot;,&quot;default&quot;:&quot;11:10 – 11:20 PM&quot;},{&quot;id&quot;:&quot;m5_time&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Match 5 time&quot;,&quot;default&quot;:&quot;11:20 – 11:50 PM&quot;},{&quot;id&quot;:&quot;m5_buffer&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Match 5 buffer&quot;,&quot;default&quot;:&quot;11:50 – 12:00 AM&quot;},{&quot;id&quot;:&quot;m6_label&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Match 6 label&quot;,&quot;default&quot;:&quot;MIRAMAR&quot;},{&quot;id&quot;:&quot;m6_idp&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Match 6 IDP&quot;,&quot;default&quot;:&quot;12:00 – 12:10 AM&quot;},{&quot;id&quot;:&quot;m6_time&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Match 6 time&quot;,&quot;default&quot;:&quot;12:10 – 12:40 AM&quot;},{&quot;id&quot;:&quot;m6_buffer&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Match 6 buffer&quot;,&quot;default&quot;:&quot;—&quot;},{&quot;id&quot;:&quot;dur1&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;TOTAL MATCHES&quot;,&quot;default&quot;:&quot;6&quot;},{&quot;id&quot;:&quot;dur2&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;IDP DURATION&quot;,&quot;default&quot;:&quot;10 MINUTES&quot;},{&quot;id&quot;:&quot;dur3&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;MATCH DURATION&quot;,&quot;default&quot;:&quot;30 MINUTES&quot;},{&quot;id&quot;:&quot;dur4&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;BUFFER AFTER MATCH&quot;,&quot;default&quot;:&quot;10 MINUTES&quot;},{&quot;id&quot;:&quot;title&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Title&quot;,&quot;default&quot;:&quot;MATCH SCHEDULE&quot;},{&quot;id&quot;:&quot;date&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;Event date&quot;,&quot;default&quot;:&quot;DATE TBA&quot;}]">
+    <div data-hf-id="hf-qiq7" id="sch-stage" class="stage">
+      <div data-hf-id="hf-dbxn" id="sch-bg" class="abs" style="inset:0;background:var(--teal-deep)"></div>
+      <div data-hf-id="hf-5x35" id="sch-ghost1" class="ghost" data-layout-ignore="" style="left:70px;top:-190px;color:var(--teal);opacity:.55">CAMPUS</div>
+      <div data-hf-id="hf-af0f" id="sch-ghost2" class="ghost" data-layout-ignore="" style="left:420px;top:490px;color:var(--teal);opacity:.55">QUALIFIERS</div>
+      <div data-hf-id="hf-h7j9" id="sch-strip-l" class="strip" style="left:0px"><div data-hf-id="hf-akae" id="sch-run-l" class="strip-run" data-layout-ignore=""><span data-hf-id="hf-6sl0" style="top:-640px"><i data-hf-id="hf-7mkw">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-3y5p" style="top:-380px"><i data-hf-id="hf-efag">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-yor1" style="top:-120px"><i data-hf-id="hf-d8dd">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-novu" style="top:140px"><i data-hf-id="hf-dmoe">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-tnu3" style="top:400px"><i data-hf-id="hf-cfrb">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-oitr" style="top:660px"><i data-hf-id="hf-cu2c">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-5oxc" style="top:920px"><i data-hf-id="hf-bn59">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-b65v" style="top:1180px"><i data-hf-id="hf-c1ga">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-nbju" style="top:1440px"><i data-hf-id="hf-h7fn">COLLEGE CAMPUS TOUR</i></span></div></div>
+      <div data-hf-id="hf-big6" id="sch-strip-r" class="strip" style="left:1880px"><div data-hf-id="hf-85ps" id="sch-run-r" class="strip-run" data-layout-ignore=""><span data-hf-id="hf-tx70" style="top:-640px"><i data-hf-id="hf-hlqo">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-vgip" style="top:-380px"><i data-hf-id="hf-rqbs">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-ansx" style="top:-120px"><i data-hf-id="hf-rc0r">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-ehy6" style="top:140px"><i data-hf-id="hf-qxpq">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-o3pn" style="top:400px"><i data-hf-id="hf-qjep">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-6d7z" style="top:660px"><i data-hf-id="hf-q53o">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-vn0o" style="top:920px"><i data-hf-id="hf-pqsn">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-040j" style="top:1180px"><i data-hf-id="hf-pchm">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-2ace" style="top:1440px"><i data-hf-id="hf-oy6l">COLLEGE CAMPUS TOUR</i></span></div></div>
+      <div data-hf-id="hf-tpd6" id="sch-gap" class="abs" style="left:0;top:706px;width:776px;height:374px"><img data-hf-id="hf-agd4" src="assets/img/wedge-gap-dark.svg" alt=""></div>
+      <div data-hf-id="hf-ojny" id="sch-wedge" class="abs" style="left:0;top:735px;width:716px;height:345px"><img data-hf-id="hf-uo3h" src="assets/img/wedge-dark.svg" alt=""></div>
+      <div data-hf-id="hf-7bel" id="sch-rishi" class="abs" style="left:90px;top:48px;width:220px;height:80.914px"><div data-hf-id="hf-h2nv" class="abs" style="left:-21.34px;top:-12.887px;width:229.34px;height:84.348px"><img data-hf-id="hf-ouou" src="assets/img/rishihood-on-dark.svg" alt=""></div></div>
+      <div data-hf-id="hf-3pbe" id="sch-bgmi" class="abs" style="left:1680px;top:48px;width:150px;height:100.259px"><img data-hf-id="hf-eslr" src="assets/img/bgmi-white.svg" alt=""></div>
+      <div data-hf-id="hf-2n61" class="abs mask c" style="left:460px;top:36px;width:1000px;height:178px"><div data-hf-id="hf-53a7" id="sch-title" class="anton" style="font-size:118px" data-var-text="title">MATCH SCHEDULE</div></div>
+      <div data-hf-id="hf-jocq" id="sch-date" class="abs b" style="left:869.5px;top:204px;padding:8px 26px;background:var(--red);font-size:28px;font-style:italic"><span data-hf-id="hf-jvfd" id="sch-date-t" style="display:block" data-var-text="date">DATE TBA</span></div>
+      <div data-hf-id="hf-71w3" id="sch-head" class="abs b" style="left:90px;top:274px;width:1740px;height:42px;background:var(--white);color:var(--teal);font-size:24px">
+        <div data-hf-id="hf-kdm6" class="abs c hl" style="left:0;width:260px;top:5.5px">#</div><div data-hf-id="hf-qztp" class="abs hl" style="left:300px;top:5.5px">IDP</div><div data-hf-id="hf-m21r" class="abs hl" style="left:780px;top:5.5px">MATCH</div><div data-hf-id="hf-jxsa" class="abs hl" style="left:1260px;top:5.5px">BUFFER</div></div>
+      <div data-hf-id="hf-nc2c" id="sch-row-0" class="row mask" style="top:322px">
+        <div data-hf-id="hf-hrc5" class="fill" style="background:var(--teal)"></div><div data-hf-id="hf-fggi" class="plate" style="width:260px"></div>
+        <div data-hf-id="hf-hl1v" class="t b c" style="left:0;width:260px;top:9px;font-size:32px" data-var-text="m1_label">MATCH 1</div>
+        <div data-hf-id="hf-6q21" class="t sb" style="left:300px;top:9px;font-size:32px" data-var-text="m1_idp">7:30 – 7:40 PM</div>
+        <div data-hf-id="hf-giq7" class="dv" style="left:750px"></div>
+        <div data-hf-id="hf-fcts" class="t sb" style="left:780px;top:9px;font-size:32px" data-var-text="m1_time">7:40 – 8:10 PM</div>
+        <div data-hf-id="hf-dmrt" class="dv" style="left:1230px"></div>
+        <div data-hf-id="hf-sppi" class="t sb" style="left:1260px;top:9px;font-size:32px" data-var-text="m1_buffer">8:10 – 8:20 PM</div>
+      </div>
+      <div data-hf-id="hf-8me9" id="sch-row-1" class="row mask" style="top:388px">
+        <div data-hf-id="hf-vto9" class="fill" style="background:var(--teal)"></div><div data-hf-id="hf-4thy" class="plate" style="width:260px"></div>
+        <div data-hf-id="hf-qfen" class="t b c" style="left:0;width:260px;top:9px;font-size:32px" data-var-text="m2_label">MATCH 2</div>
+        <div data-hf-id="hf-2ttk" class="t sb" style="left:300px;top:9px;font-size:32px" data-var-text="m2_idp">8:20 – 8:30 PM</div>
+        <div data-hf-id="hf-al7z" class="dv" style="left:750px"></div>
+        <div data-hf-id="hf-tdwt" class="t sb" style="left:780px;top:9px;font-size:32px" data-var-text="m2_time">8:30 – 9:00 PM</div>
+        <div data-hf-id="hf-0ozh" class="dv" style="left:1230px"></div>
+        <div data-hf-id="hf-ml1c" class="t sb" style="left:1260px;top:9px;font-size:32px" data-var-text="m2_buffer">—</div>
+      </div>
+      <div data-hf-id="hf-py2a" id="sch-row-2" class="row mask" style="top:454px">
+        <div data-hf-id="hf-l0qi" class="fill" style="background:var(--white)"></div><div data-hf-id="hf-dzol" class="plate" style="width:14px"></div>
+        <div data-hf-id="hf-14mt" class="t anton" style="left:44px;top:1.5px;font-size:38px;color:var(--red)" data-var-text="break_label">DINNER BREAK</div>
+        <div data-hf-id="hf-r1xq" class="t b" style="left:780px;top:9px;font-size:32px;color:var(--teal);white-space:pre" data-var-text="break_time">9:00 – 9:30 PM  (30 MINUTES)</div>
+      </div>
+      <div data-hf-id="hf-8q7r" id="sch-row-3" class="row mask" style="top:520px">
+        <div data-hf-id="hf-x0lc" class="fill" style="background:var(--teal)"></div><div data-hf-id="hf-57sz" class="plate" style="width:260px"></div>
+        <div data-hf-id="hf-qdv3" class="t b c" style="left:0;width:260px;top:9px;font-size:32px" data-var-text="m3_label">MATCH 3</div>
+        <div data-hf-id="hf-0alz" class="t sb" style="left:300px;top:9px;font-size:32px" data-var-text="m3_idp">9:30 – 9:40 PM</div>
+        <div data-hf-id="hf-a6wy" class="dv" style="left:750px"></div>
+        <div data-hf-id="hf-igvt" class="t sb" style="left:780px;top:9px;font-size:32px" data-var-text="m3_time">9:40 – 10:10 PM</div>
+        <div data-hf-id="hf-1vwk" class="dv" style="left:1230px"></div>
+        <div data-hf-id="hf-tfd0" class="t sb" style="left:1260px;top:9px;font-size:32px" data-var-text="m3_buffer">10:10 – 10:20 PM</div>
+      </div>
+      <div data-hf-id="hf-25n8" id="sch-row-4" class="row mask" style="top:586px">
+        <div data-hf-id="hf-wmab" class="fill" style="background:var(--teal)"></div><div data-hf-id="hf-5m40" class="plate" style="width:260px"></div>
+        <div data-hf-id="hf-n5zn" class="t b c" style="left:0;width:260px;top:9px;font-size:32px" data-var-text="m4_label">MATCH 4</div>
+        <div data-hf-id="hf-l13g" class="t sb" style="left:300px;top:9px;font-size:32px" data-var-text="m4_idp">10:20 – 10:30 PM</div>
+        <div data-hf-id="hf-9slx" class="dv" style="left:750px"></div>
+        <div data-hf-id="hf-0ain" class="t sb" style="left:780px;top:9px;font-size:32px" data-var-text="m4_time">10:30 – 11:00 PM</div>
+        <div data-hf-id="hf-1hlj" class="dv" style="left:1230px"></div>
+        <div data-hf-id="hf-ml3p" class="t sb" style="left:1260px;top:9px;font-size:32px" data-var-text="m4_buffer">11:00 – 11:10 PM</div>
+      </div>
+      <div data-hf-id="hf-lpd1" id="sch-row-5" class="row mask" style="top:652px">
+        <div data-hf-id="hf-umr6" class="fill" style="background:var(--teal)"></div><div data-hf-id="hf-2tyt" class="plate" style="width:260px"></div>
+        <div data-hf-id="hf-61ff" class="t b c" style="left:0;width:260px;top:9px;font-size:32px" data-var-text="m5_label">MATCH 5</div>
+        <div data-hf-id="hf-mcy7" class="t sb" style="left:300px;top:9px;font-size:32px" data-var-text="m5_idp">11:10 – 11:20 PM</div>
+        <div data-hf-id="hf-ckr4" class="dv" style="left:750px"></div>
+        <div data-hf-id="hf-cgnz" class="t sb" style="left:780px;top:9px;font-size:32px" data-var-text="m5_time">11:20 – 11:50 PM</div>
+        <div data-hf-id="hf-2oim" class="dv" style="left:1230px"></div>
+        <div data-hf-id="hf-xaw8" class="t sb" style="left:1260px;top:9px;font-size:32px" data-var-text="m5_buffer">11:50 – 12:00 AM</div>
+      </div>
+      <div data-hf-id="hf-qy25" id="sch-row-6" class="row mask" style="top:718px">
+        <div data-hf-id="hf-u8g5" class="fill" style="background:var(--teal)"></div><div data-hf-id="hf-389u" class="plate" style="width:260px"></div>
+        <div data-hf-id="hf-b5qn" class="t b c" style="left:0;width:260px;top:9px;font-size:32px" data-var-text="m6_label">MATCH 6</div>
+        <div data-hf-id="hf-spuf" class="t sb" style="left:300px;top:9px;font-size:32px" data-var-text="m6_idp">12:00 – 12:10 AM</div>
+        <div data-hf-id="hf-c6g3" class="dv" style="left:750px"></div>
+        <div data-hf-id="hf-owsh" class="t sb" style="left:780px;top:9px;font-size:32px" data-var-text="m6_time">12:10 – 12:40 AM</div>
+        <div data-hf-id="hf-2a7l" class="dv" style="left:1230px"></div>
+        <div data-hf-id="hf-4qpg" class="t sb" style="left:1260px;top:9px;font-size:32px" data-var-text="m6_buffer">—</div>
+      </div>
+      <div data-hf-id="hf-y9fn" class="abs mask" style="left:90px;top:792px;width:423px;height:56px"><div data-hf-id="hf-w9oy" id="sch-dur-0" class="abs" style="inset:0;background:var(--teal-light)">
+        <div data-hf-id="hf-7iee" class="abs sb" style="left:20px;top:14.5px;font-size:21px">TOTAL MATCHES</div>
+        <div data-hf-id="hf-5oof" class="abs b r" style="left:233px;top:11px;width:172px;font-size:26px" data-var-text="dur1">6</div></div></div>
+      <div data-hf-id="hf-3wyg" class="abs mask" style="left:529px;top:792px;width:423px;height:56px"><div data-hf-id="hf-4k1h" id="sch-dur-1" class="abs" style="inset:0;background:var(--teal-light)">
+        <div data-hf-id="hf-ekye" class="abs sb" style="left:20px;top:14.5px;font-size:21px">IDP DURATION</div>
+        <div data-hf-id="hf-992i" class="abs b r" style="left:233px;top:11px;width:172px;font-size:26px" data-var-text="dur2">10 MINUTES</div></div></div>
+      <div data-hf-id="hf-r1wl" class="abs mask" style="left:968px;top:792px;width:423px;height:56px"><div data-hf-id="hf-5ra0" id="sch-dur-2" class="abs" style="inset:0;background:var(--teal-light)">
+        <div data-hf-id="hf-8dvk" class="abs sb" style="left:20px;top:14.5px;font-size:21px">MATCH DURATION</div>
+        <div data-hf-id="hf-phvv" class="abs b r" style="left:233px;top:11px;width:172px;font-size:26px" data-var-text="dur3">30 MINUTES</div></div></div>
+      <div data-hf-id="hf-u46g" class="abs mask" style="left:1407px;top:792px;width:423px;height:56px"><div data-hf-id="hf-ifhv" id="sch-dur-3" class="abs" style="inset:0;background:var(--teal-light)">
+        <div data-hf-id="hf-k4f2" class="abs sb" style="left:20px;top:14.5px;font-size:21px">BUFFER AFTER MATCH</div>
+        <div data-hf-id="hf-6re8" class="abs b r" style="left:233px;top:11px;width:172px;font-size:26px" data-var-text="dur4">10 MINUTES</div></div></div>
+      
+      <div data-hf-id="hf-xm2i" class="abs mask" style="left:721.85px;top:990px;width:476.31px;height:43.341px;border-radius:14px"><div data-hf-id="hf-1u5w" id="sch-live" class="live" style="left:0;top:0"><span data-hf-id="hf-udlg">Live on</span><span data-hf-id="hf-hz5d" style="position:relative;width:28.536px;height:21.198px;flex:none"><img data-hf-id="hf-k9ff" src="assets/img/yt.svg" alt=""></span><span data-hf-id="hf-oz4e" style="position:relative;width:22.829px;height:21.198px;flex:none"><img data-hf-id="hf-5zoo" src="assets/img/ig.svg" alt=""></span><span data-hf-id="hf-dv7i">@sageclub.rishihood</span></div></div>
+      <div data-hf-id="hf-7hi7" class="partners" style="left:1500px;top:948px">
+        <div data-hf-id="hf-0gv2" class="abs" id="sch-sage" style="left:0;top:6px;width:80.93px;height:92px"><img data-hf-id="hf-mzis" src="assets/img/sage-white.svg" alt=""></div>
+        <div data-hf-id="hf-as2g" class="abs" id="sch-pdiv" style="left:112.93px;top:17px;width:3px;height:70px;background:var(--white)"></div>
+        <div data-hf-id="hf-4t98" class="abs" id="sch-damru" style="left:147.93px;top:0;width:191.213px;height:104px"><img data-hf-id="hf-v9c8" src="assets/img/damru-cream.svg" alt=""></div>
+      </div>
+    </div>
+    <div data-hf-id="hf-hfj9" id="sch-cov-in" class="cover cov-in" data-layout-allow-occlusion="" data-layout-ignore=""><div data-hf-id="hf-re2w" class="c1"></div><div data-hf-id="hf-01yr" class="c2"></div><div data-hf-id="hf-w3uq" class="c3"></div></div>
+    <div data-hf-id="hf-yufd" id="sch-cov-out" class="cover cov-out" data-layout-allow-occlusion="" data-layout-ignore=""><div data-hf-id="hf-nw5c" class="c1"></div><div data-hf-id="hf-npeb" class="c2"></div><div data-hf-id="hf-sfl2" class="c3"></div></div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+
+      // shutter: every clip opens from and closes to solid teal, so clips chain without a jump
+      tl.fromTo("#sch-cov-in", { x: 240 }, { x: 3000, duration: 0.95, ease: "power3.inOut" }, 0);
+      tl.fromTo("#sch-cov-out", { x: -3300 }, { x: 380, duration: 0.8, ease: "power3.inOut" }, 11.05);
+      tl.fromTo("#sch-stage", { x: 0 }, { x: 140, duration: 0.7, ease: "power3.in" }, 11.05);
+      // the world: strips, wedge, ghost type
+      tl.fromTo("#sch-strip-l", { y: -1080 }, { y: 0, duration: 0.75, ease: "expo.out" }, 0.35);
+      tl.fromTo("#sch-strip-r", { y: 1080 }, { y: 0, duration: 0.75, ease: "expo.out" }, 0.4);
+      tl.fromTo("#sch-gap", { x: -776 }, { x: 0, duration: 0.8, ease: "expo.out" }, 0.45);
+      tl.fromTo("#sch-wedge", { x: -716 }, { x: 0, duration: 0.9, ease: "expo.out" }, 0.53);
+      // constant-speed background: exactly the Figma layout at 6s
+      tl.fromTo("#sch-run-l", { y: -240 }, { y: 240, duration: 12, ease: "none" }, 0);
+      tl.fromTo("#sch-run-r", { y: 240 }, { y: -240, duration: 12, ease: "none" }, 0);
+      tl.fromTo("#sch-ghost1", { x: 48 }, { x: -48, duration: 12, ease: "none" }, 0);
+      tl.fromTo("#sch-ghost2", { x: -48 }, { x: 48, duration: 12, ease: "none" }, 0);
+      // logos
+      tl.fromTo("#sch-rishi", { y: -150 }, { y: 0, duration: 0.6, ease: "power4.out" }, 0.6);
+      tl.fromTo("#sch-bgmi", { y: -170 }, { y: 0, duration: 0.6, ease: "power4.out" }, 0.68);
+      tl.fromTo("#sch-live", { y: 46 }, { y: 0, duration: 0.5, ease: "power4.out" }, 2.2);
+      tl.fromTo("#sch-sage", { y: 150 }, { y: 0, duration: 0.55, ease: "power4.out" }, 2.25);
+      tl.fromTo("#sch-pdiv", { scaleY: 0 }, { scaleY: 1, duration: 0.35, ease: "power3.out" }, 2.35);
+      tl.fromTo("#sch-damru", { y: 150 }, { y: 0, duration: 0.55, ease: "power4.out" }, 2.35);
+      // content: title rises out of its line, table builds top to bottom
+      tl.fromTo("#sch-title", { yPercent: 105 }, { yPercent: 0, duration: 0.7, ease: "power4.out" }, 0.62);
+      tl.fromTo("#sch-date", { clipPath: "inset(0% 50% 0% 50%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.4, ease: "power4.out" }, 0.95);
+      tl.fromTo("#sch-date-t", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: "power2.out" }, 1.1);
+      tl.fromTo("#sch-head", { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.65, ease: "expo.out" }, 0.95);
+      tl.fromTo("#sch-head .hl", { opacity: 0 }, { opacity: 1, duration: 0.2, stagger: 0.06, ease: "power2.out" }, 1.1);
+      for (let i = 0; i < 7; i++) {
+        const r = "#sch-row-" + i, t = 1.05 + i * 0.09;
+        tl.fromTo(r + " .fill", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "expo.out" }, t);
+        tl.fromTo(r + " .plate", { x: -262 }, { x: 0, duration: 0.45, ease: "power4.out" }, t);
+        tl.fromTo(r + " .t", { y: 58 }, { y: 0, duration: 0.45, stagger: 0.05, ease: "power4.out" }, t + 0.12);
+        if (i !== 2) tl.fromTo(r + " .dv", { scaleY: 0 }, { scaleY: 1, duration: 0.3, stagger: 0.05, ease: "power3.out" }, t + 0.25);
+      }
+      for (let i = 0; i < 4; i++) tl.fromTo("#sch-dur-" + i, { y: 58 }, { y: 0, duration: 0.45, ease: "power4.out" }, 1.85 + i * 0.07);
+                  // the rule gets a double knock once the table has been read
+            window.__timelines = window.__timelines || {};
+      window.__timelines["schedule"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,69 @@
+<template>
+  <style>
+    @font-face { font-family: "Anton CCT"; src: url("assets/fonts/Anton-Regular.ttf"); font-weight: 400; }
+    @font-face { font-family: "Chakra Petch"; src: url("assets/fonts/ChakraPetch-SemiBold.ttf"); font-weight: 600; }
+    @font-face { font-family: "Chakra Petch"; src: url("assets/fonts/ChakraPetch-Bold.ttf"); font-weight: 700; }
+    @font-face { font-family: "Chakra Petch"; src: url("assets/fonts/ChakraPetch-SemiBoldItalic.ttf"); font-weight: 600; font-style: italic; }
+    @font-face { font-family: "Chakra Petch"; src: url("assets/fonts/ChakraPetch-BoldItalic.ttf"); font-weight: 700; font-style: italic; }
+    #root { position:absolute; inset:0; overflow:hidden; --red:#f02d3a; --teal:#05404f; --teal-deep:#032a35; --teal-light:#135968; --white:#ffffff; --ink:#07090a; --ghost:#f3f5f7; font-family:"Chakra Petch",sans-serif; color:var(--white); }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    .abs, .stage { position:absolute; }
+    .stage { inset:0; overflow:hidden; }
+    img { display:block; position:absolute; left:0; top:0; width:100%; height:100%; }
+    .anton { font-family:"Anton CCT",sans-serif; font-weight:400; line-height:normal; white-space:nowrap; }
+    .b { font-weight:700; line-height:normal; white-space:nowrap; }
+    .sb { font-weight:600; line-height:normal; white-space:nowrap; }
+    .c { text-align:center; }
+    .r { text-align:right; }
+    .mask { overflow:hidden; }
+    .ghost { position:absolute; font-family:"Anton CCT",sans-serif; font-size:640px; line-height:760px; white-space:nowrap; }
+    .strip { position:absolute; top:0; width:40px; height:1080px; background:var(--red); overflow:hidden; }
+    .strip-run { position:absolute; inset:0; }
+    .strip-run span { position:absolute; left:8.5px; width:23px; height:216px; display:flex; align-items:center; justify-content:center; }
+    .strip-run i { font-style:normal; flex:none; transform:rotate(90deg); font-weight:700; font-size:18px; letter-spacing:.36px; white-space:nowrap; line-height:normal; }
+    .cover { position:absolute; left:-800px; top:0; width:3200px; height:1080px; z-index:50; }
+    .cover div { position:absolute; inset:0; }
+    .cov-in .c1 { background:var(--teal-deep); clip-path:polygon(220px 100%,540px 0,100% 0,100% 100%); }
+    .cov-in .c2 { background:var(--red); clip-path:polygon(60px 100%,380px 0,541px 0,221px 100%); }
+    .cov-in .c3 { background:var(--teal-light); clip-path:polygon(0 100%,320px 0,381px 0,61px 100%); }
+    .cov-out .c1 { background:var(--teal-deep); clip-path:polygon(0 0,0 100%,2660px 100%,2980px 0); }
+    .cov-out .c2 { background:var(--red); clip-path:polygon(2659px 100%,2979px 0,3140px 0,2820px 100%); }
+    .cov-out .c3 { background:var(--teal-light); clip-path:polygon(2819px 100%,3139px 0,3200px 0,2880px 100%); }
+    .live { position:absolute; display:flex; align-items:center; gap:11.414px; padding:4.67px 23.351px; border-radius:14.011px; background:var(--teal); font-weight:600; font-style:italic; font-size:26.389px; line-height:normal; white-space:nowrap; }
+    .live img { position:relative; flex:none; }
+    .partners { position:absolute; width:339.143px; height:104px; }
+  </style>
+  <div id="root" data-composition-id="lower-third" data-width="1920" data-height="1080" data-fps="60"
+    data-composition-variables='[{"id":"name","type":"string","label":"Caster name","default":"CASTER NAME"},{"id":"role","type":"string","label":"Handle / role","default":"@HANDLE  /  ROLE"}]'>
+    <div class="abs" style="left:90px;top:850px;width:760px;height:150px">
+      <div id="lt-top" class="abs" style="left:0;top:0;width:760px;height:96px;background:var(--white)"></div>
+      <div id="lt-bottom" class="abs" style="left:14px;top:96px;width:746px;height:54px;background:var(--teal)"></div>
+      <div id="lt-edge" class="abs" style="left:0;top:0;width:14px;height:150px;background:var(--red)"></div>
+      <div class="abs mask" style="left:14px;top:0;width:620px;height:96px"><div id="lt-name" class="abs anton" style="left:30px;top:3px;font-size:60px;color:var(--red)" data-var-text="name">CASTER NAME</div></div>
+      <div class="abs mask" style="left:14px;top:96px;width:746px;height:54px"><div id="lt-role" class="abs b" style="left:30px;top:8px;font-size:28px;white-space:pre" data-var-text="role">@HANDLE  /  ROLE</div></div>
+      <div id="lt-logo" class="abs" style="left:648px;top:10px;width:94px;height:76.969px"><img src="assets/img/cct-logo.svg" alt="" /></div>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+
+      // in: edge draws up, bars shoot out of it, copy lands
+      tl.fromTo("#lt-edge", { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: 0.35, ease: "power4.out" }, 0.1);
+      tl.fromTo("#lt-top", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.65, ease: "expo.out" }, 0.3);
+      tl.fromTo("#lt-bottom", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.65, ease: "expo.out" }, 0.42);
+      tl.fromTo("#lt-name", { y: 96 }, { y: 0, duration: 0.5, ease: "power4.out" }, 0.5);
+      tl.fromTo("#lt-role", { x: -420 }, { x: 0, duration: 0.55, ease: "power4.out" }, 0.62);
+      tl.fromTo("#lt-logo", { scale: 1.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.28, ease: "power3.in" }, 0.7);
+      // out: the same parts fold back into the edge, faster
+      tl.to("#lt-logo", { scale: 0.7, opacity: 0, duration: 0.18, ease: "power2.in" }, 7.1);
+      tl.to("#lt-role", { x: -420, duration: 0.28, ease: "power3.in" }, 7.1);
+      tl.to("#lt-name", { y: 96, duration: 0.26, ease: "power3.in" }, 7.14);
+      tl.to("#lt-bottom", { scaleX: 0, duration: 0.32, ease: "power3.in" }, 7.28);
+      tl.to("#lt-top", { scaleX: 0, duration: 0.32, ease: "power3.in" }, 7.36);
+      tl.to("#lt-edge", { scaleY: 0, duration: 0.2, ease: "power3.in" }, 7.64);
+      window.__timelines = window.__timelines || {};
+      window.__timelines["lower-third"] = tl;
+    })();
+  </script>
+</template>

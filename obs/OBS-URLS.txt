@@ -1,0 +1,17 @@
+CCT broadcast graphics: OBS Browser Source URLs
+(Sources > + > Browser, paste a URL, Width 1920, Height 1080)
+
+Full-screen reel (schedule > standings > winner, loops forever)
+file:///Users/kaustubhsingh/Documents/test/cct-broadcast/obs/reel.html
+
+Single graphics (each loops forever)
+file:///Users/kaustubhsingh/Documents/test/cct-broadcast/obs/schedule.html
+file:///Users/kaustubhsingh/Documents/test/cct-broadcast/obs/standings.html
+file:///Users/kaustubhsingh/Documents/test/cct-broadcast/obs/winner.html
+file:///Users/kaustubhsingh/Documents/test/cct-broadcast/obs/lower-third.html    (transparent background, sits over gameplay)
+
+Tip: tick "Refresh browser when scene becomes active" so a graphic always
+starts with its animate-in when you cut to it.
+
+If you move this obs folder, keep media/ and player.js next to the .html
+files and update the paths above to the new location.

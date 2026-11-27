@@ -1,0 +1,261 @@
+<template>
+  <style>
+    @font-face { font-family: "Anton CCT"; src: url("assets/fonts/Anton-Regular.ttf"); font-weight: 400; }
+    @font-face { font-family: "Chakra Petch"; src: url("assets/fonts/ChakraPetch-SemiBold.ttf"); font-weight: 600; }
+    @font-face { font-family: "Chakra Petch"; src: url("assets/fonts/ChakraPetch-Bold.ttf"); font-weight: 700; }
+    @font-face { font-family: "Chakra Petch"; src: url("assets/fonts/ChakraPetch-SemiBoldItalic.ttf"); font-weight: 600; font-style: italic; }
+    @font-face { font-family: "Chakra Petch"; src: url("assets/fonts/ChakraPetch-BoldItalic.ttf"); font-weight: 700; font-style: italic; }
+    #root { position:absolute; inset:0; overflow:hidden; --red:#f02d3a; --teal:#05404f; --teal-deep:#032a35; --teal-light:#135968; --white:#ffffff; --ink:#07090a; --ghost:#f3f5f7; font-family:"Chakra Petch",sans-serif; color:var(--white); }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    .abs, .stage { position:absolute; }
+    .stage { inset:0; overflow:hidden; }
+    img { display:block; position:absolute; left:0; top:0; width:100%; height:100%; }
+    .anton { font-family:"Anton CCT",sans-serif; font-weight:400; line-height:normal; white-space:nowrap; }
+    .b { font-weight:700; line-height:normal; white-space:nowrap; }
+    .sb { font-weight:600; line-height:normal; white-space:nowrap; }
+    .c { text-align:center; }
+    .r { text-align:right; }
+    .mask { overflow:hidden; }
+    .ghost { position:absolute; font-family:"Anton CCT",sans-serif; font-size:640px; line-height:760px; white-space:nowrap; }
+    .strip { position:absolute; top:0; width:40px; height:1080px; background:var(--red); overflow:hidden; }
+    .strip-run { position:absolute; inset:0; }
+    .strip-run span { position:absolute; left:8.5px; width:23px; height:216px; display:flex; align-items:center; justify-content:center; }
+    .strip-run i { font-style:normal; flex:none; transform:rotate(90deg); font-weight:700; font-size:18px; letter-spacing:.36px; white-space:nowrap; line-height:normal; }
+    .cover { position:absolute; left:-800px; top:0; width:3200px; height:1080px; z-index:50; }
+    .cover div { position:absolute; inset:0; }
+    .cov-in .c1 { background:var(--teal-deep); clip-path:polygon(220px 100%,540px 0,100% 0,100% 100%); }
+    .cov-in .c2 { background:var(--red); clip-path:polygon(60px 100%,380px 0,541px 0,221px 100%); }
+    .cov-in .c3 { background:var(--teal-light); clip-path:polygon(0 100%,320px 0,381px 0,61px 100%); }
+    .cov-out .c1 { background:var(--teal-deep); clip-path:polygon(0 0,0 100%,2660px 100%,2980px 0); }
+    .cov-out .c2 { background:var(--red); clip-path:polygon(2659px 100%,2979px 0,3140px 0,2820px 100%); }
+    .cov-out .c3 { background:var(--teal-light); clip-path:polygon(2819px 100%,3139px 0,3200px 0,2880px 100%); }
+    .live { position:absolute; display:flex; align-items:center; gap:11.414px; padding:4.67px 23.351px; border-radius:14.011px; background:var(--teal); font-weight:600; font-style:italic; font-size:26.389px; line-height:normal; white-space:nowrap; }
+    .live img { position:relative; flex:none; }
+    .partners { position:absolute; width:339.143px; height:104px; }
+    .sthead { top:232px; width:840px; height:44px; background:var(--white); color:var(--teal); }
+    .row { position:absolute; width:840px; height:70px; }
+    .row .fill { position:absolute; inset:0; background:var(--teal); transform-origin:0 50%; }
+    .row .plate { position:absolute; left:0; top:0; width:84px; height:70px; background:var(--red); }
+    .row .t { position:absolute; top:14px; font-size:32px; }
+    .ch { display:inline-block; }
+  </style>
+  <div style="--t13_team: TEAM " data-hf-id="hf-i6r2" id="root" data-composition-id="standings" data-width="1920" data-height="1080" data-fps="60" data-composition-variables="[{&quot;id&quot;:&quot;t01_team&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#1 team&quot;,&quot;default&quot;:&quot;TEAM 01&quot;},{&quot;id&quot;:&quot;t01_wwcd&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#1 WWCD&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t01_place&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#1 place&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t01_fin&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#1 finishes&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t01_total&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#1 total&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t02_team&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#2 team&quot;,&quot;default&quot;:&quot;TEAM 02&quot;},{&quot;id&quot;:&quot;t02_wwcd&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#2 WWCD&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t02_place&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#2 place&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t02_fin&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#2 finishes&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t02_total&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#2 total&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t03_team&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#3 team&quot;,&quot;default&quot;:&quot;TEAM 03&quot;},{&quot;id&quot;:&quot;t03_wwcd&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#3 WWCD&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t03_place&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#3 place&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t03_fin&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#3 finishes&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t03_total&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#3 total&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t04_team&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#4 team&quot;,&quot;default&quot;:&quot;TEAM 04&quot;},{&quot;id&quot;:&quot;t04_wwcd&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#4 WWCD&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t04_place&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#4 place&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t04_fin&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#4 finishes&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t04_total&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#4 total&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t05_team&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#5 team&quot;,&quot;default&quot;:&quot;TEAM 05&quot;},{&quot;id&quot;:&quot;t05_wwcd&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#5 WWCD&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t05_place&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#5 place&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t05_fin&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#5 finishes&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t05_total&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#5 total&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t06_team&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#6 team&quot;,&quot;default&quot;:&quot;TEAM 06&quot;},{&quot;id&quot;:&quot;t06_wwcd&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#6 WWCD&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t06_place&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#6 place&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t06_fin&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#6 finishes&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t06_total&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#6 total&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t07_team&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#7 team&quot;,&quot;default&quot;:&quot;TEAM 07&quot;},{&quot;id&quot;:&quot;t07_wwcd&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#7 WWCD&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t07_place&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#7 place&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t07_fin&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#7 finishes&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t07_total&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#7 total&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t08_team&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#8 team&quot;,&quot;default&quot;:&quot;TEAM 08&quot;},{&quot;id&quot;:&quot;t08_wwcd&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#8 WWCD&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t08_place&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#8 place&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t08_fin&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#8 finishes&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t08_total&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#8 total&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t09_team&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#9 team&quot;,&quot;default&quot;:&quot;TEAM 09&quot;},{&quot;id&quot;:&quot;t09_wwcd&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#9 WWCD&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t09_place&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#9 place&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t09_fin&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#9 finishes&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t09_total&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#9 total&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t10_team&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#10 team&quot;,&quot;default&quot;:&quot;TEAM 10&quot;},{&quot;id&quot;:&quot;t10_wwcd&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#10 WWCD&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t10_place&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#10 place&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t10_fin&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#10 finishes&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t10_total&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#10 total&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t11_team&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#11 team&quot;,&quot;default&quot;:&quot;TEAM 11&quot;},{&quot;id&quot;:&quot;t11_wwcd&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#11 WWCD&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t11_place&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#11 place&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t11_fin&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#11 finishes&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t11_total&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#11 total&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t12_team&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#12 team&quot;,&quot;default&quot;:&quot;TEAM 12&quot;},{&quot;id&quot;:&quot;t12_wwcd&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#12 WWCD&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t12_place&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#12 place&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t12_fin&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#12 finishes&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t12_total&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#12 total&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t13_team&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#13 team&quot;,&quot;default&quot;:&quot;TEAM &quot;},{&quot;id&quot;:&quot;t13_wwcd&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#13 WWCD&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t13_place&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#13 place&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t13_fin&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#13 finishes&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t13_total&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#13 total&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t14_team&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#14 team&quot;,&quot;default&quot;:&quot;TEAM 14&quot;},{&quot;id&quot;:&quot;t14_wwcd&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#14 WWCD&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t14_place&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#14 place&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t14_fin&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#14 finishes&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t14_total&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#14 total&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t15_team&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#15 team&quot;,&quot;default&quot;:&quot;TEAM 15&quot;},{&quot;id&quot;:&quot;t15_wwcd&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#15 WWCD&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t15_place&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#15 place&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t15_fin&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#15 finishes&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t15_total&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#15 total&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t16_team&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#16 team&quot;,&quot;default&quot;:&quot;TEAM 16&quot;},{&quot;id&quot;:&quot;t16_wwcd&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#16 WWCD&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t16_place&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#16 place&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t16_fin&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#16 finishes&quot;,&quot;default&quot;:&quot;0&quot;},{&quot;id&quot;:&quot;t16_total&quot;,&quot;type&quot;:&quot;string&quot;,&quot;label&quot;:&quot;#16 total&quot;,&quot;default&quot;:&quot;0&quot;}]">
+    <div data-hf-id="hf-pkva" id="std-stage" class="stage">
+      <div data-hf-id="hf-b354" id="std-bg" class="abs" style="inset:0;background:var(--teal-deep)"></div>
+      <div data-hf-id="hf-cb70" id="std-ghost1" class="ghost" data-layout-ignore="" style="left:70px;top:-190px;color:var(--teal);opacity:.55">CAMPUS</div>
+      <div data-hf-id="hf-coym" id="std-ghost2" class="ghost" data-layout-ignore="" style="left:420px;top:490px;color:var(--teal);opacity:.55">QUALIFIERS</div>
+      <div data-hf-id="hf-4db6" id="std-strip-l" class="strip" style="left:0px"><div data-hf-id="hf-83hf" id="std-run-l" class="strip-run" data-layout-ignore=""><span data-hf-id="hf-6sl0" style="top:-640px"><i data-hf-id="hf-7mkw">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-3y5p" style="top:-380px"><i data-hf-id="hf-efag">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-yor1" style="top:-120px"><i data-hf-id="hf-d8dd">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-novu" style="top:140px"><i data-hf-id="hf-dmoe">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-tnu3" style="top:400px"><i data-hf-id="hf-cfrb">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-oitr" style="top:660px"><i data-hf-id="hf-cu2c">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-5oxc" style="top:920px"><i data-hf-id="hf-bn59">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-b65v" style="top:1180px"><i data-hf-id="hf-c1ga">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-nbju" style="top:1440px"><i data-hf-id="hf-h7fn">COLLEGE CAMPUS TOUR</i></span></div></div>
+      <div data-hf-id="hf-73zf" id="std-strip-r" class="strip" style="left:1880px"><div data-hf-id="hf-70vx" id="std-run-r" class="strip-run" data-layout-ignore=""><span data-hf-id="hf-tx70" style="top:-640px"><i data-hf-id="hf-hlqo">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-vgip" style="top:-380px"><i data-hf-id="hf-rqbs">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-ansx" style="top:-120px"><i data-hf-id="hf-rc0r">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-ehy6" style="top:140px"><i data-hf-id="hf-qxpq">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-o3pn" style="top:400px"><i data-hf-id="hf-qjep">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-6d7z" style="top:660px"><i data-hf-id="hf-q53o">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-vn0o" style="top:920px"><i data-hf-id="hf-pqsn">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-040j" style="top:1180px"><i data-hf-id="hf-pchm">COLLEGE CAMPUS TOUR</i></span><span data-hf-id="hf-2ace" style="top:1440px"><i data-hf-id="hf-oy6l">COLLEGE CAMPUS TOUR</i></span></div></div>
+      <div data-hf-id="hf-qf7v" id="std-gap" class="abs" style="left:0;top:706px;width:776px;height:374px"><img data-hf-id="hf-agd4" src="assets/img/wedge-gap-dark.svg" alt=""></div>
+      <div data-hf-id="hf-2gpz" id="std-wedge" class="abs" style="left:0;top:735px;width:716px;height:345px"><img data-hf-id="hf-uo3h" src="assets/img/wedge-dark.svg" alt=""></div>
+      <div data-hf-id="hf-q1yi" id="std-rishi" class="abs" style="left:90px;top:48px;width:220px;height:80.914px"><div data-hf-id="hf-h2nv" class="abs" style="left:-21.34px;top:-12.887px;width:229.34px;height:84.348px"><img data-hf-id="hf-ouou" src="assets/img/rishihood-on-dark.svg" alt=""></div></div>
+      <div data-hf-id="hf-di4t" id="std-bgmi" class="abs" style="left:1680px;top:48px;width:150px;height:100.259px"><img data-hf-id="hf-eslr" src="assets/img/bgmi-white.svg" alt=""></div>
+      <div data-hf-id="hf-uow1" id="std-title" class="abs mask anton c" style="left:460px;top:36px;width:1000px;height:178px;font-size:118px"><span data-hf-id="hf-wt7n" style="display:inline-block"><span data-hf-id="hf-xbyp" class="ch">O</span><span data-hf-id="hf-ujti" class="ch">V</span><span data-hf-id="hf-1b0z" class="ch">E</span><span data-hf-id="hf-syle" class="ch">R</span><span data-hf-id="hf-zpsv" class="ch">A</span><span data-hf-id="hf-yivs" class="ch">L</span><span data-hf-id="hf-ja7k" class="ch">L</span></span> <span data-hf-id="hf-xm8z" style="display:inline-block"><span data-hf-id="hf-skad" class="ch">S</span><span data-hf-id="hf-vcfk" class="ch">T</span><span data-hf-id="hf-6cwv" class="ch">A</span><span data-hf-id="hf-xq9q" class="ch">N</span><span data-hf-id="hf-1pc0" class="ch">D</span><span data-hf-id="hf-wjcn" class="ch">I</span><span data-hf-id="hf-u336" class="ch">N</span><span data-hf-id="hf-0iex" class="ch">G</span><span data-hf-id="hf-mn6x" class="ch">S</span></span></div>
+      <div data-hf-id="hf-xvwx" class="abs sthead" id="std-head-1" style="left:90px">
+        <div data-hf-id="hf-pqku" class="abs b c hl" style="left:0;width:84px;top:8px;font-size:22px">#</div><div data-hf-id="hf-7eoq" class="abs b hl" style="left:112px;top:8px;font-size:22px">TEAM</div>
+        <div data-hf-id="hf-9cdm" class="abs b c hl" style="left:490px;width:80px;top:9px;font-size:20px">WWCD</div><div data-hf-id="hf-6ybg" class="abs b c hl" style="left:580px;width:80px;top:9px;font-size:20px">PLACE</div><div data-hf-id="hf-2aww" class="abs b c hl" style="left:670px;width:80px;top:9px;font-size:20px">FIN</div><div data-hf-id="hf-rqai" class="abs b c hl" style="left:750px;width:84px;top:9px;font-size:20px">TOTAL</div>
+      </div>
+      <div data-hf-id="hf-21fk" id="std-row-1" class="row mask" style="left:90px;top:284px">
+        <div data-hf-id="hf-4qej" class="fill"></div><div data-hf-id="hf-69d8" class="plate"></div>
+        <div data-hf-id="hf-1ggf" class="t b c rk" style="left:0;width:84px">1</div>
+        <div data-hf-id="hf-n90m" class="t b nm" style="left:112px" data-var-text="t01_team">TEAM 01</div>
+        <div data-hf-id="hf-8cmv" class="t sb c num" style="left:490px;width:80px" data-var-text="t01_wwcd">0</div>
+        <div data-hf-id="hf-tfo9" class="t sb c num" style="left:580px;width:80px" data-var-text="t01_place">0</div>
+        <div data-hf-id="hf-cy5l" class="t sb c num" style="left:670px;width:80px" data-var-text="t01_fin">0</div>
+        <div data-hf-id="hf-86b2" class="t b c num" style="left:750px;width:84px" data-var-text="t01_total">0</div>
+      </div>
+      <div data-hf-id="hf-tfu2" id="std-row-2" class="row mask" style="left:90px;top:362px">
+        <div data-hf-id="hf-lwnf" class="fill"></div><div data-hf-id="hf-lk78" class="plate"></div>
+        <div data-hf-id="hf-125e" class="t b c rk" style="left:0;width:84px">2</div>
+        <div data-hf-id="hf-x9bi" class="t b nm" style="left:112px" data-var-text="t02_team">TEAM 02</div>
+        <div data-hf-id="hf-k5sw" class="t sb c num" style="left:490px;width:80px" data-var-text="t02_wwcd">0</div>
+        <div data-hf-id="hf-3crw" class="t sb c num" style="left:580px;width:80px" data-var-text="t02_place">0</div>
+        <div data-hf-id="hf-ujwk" class="t sb c num" style="left:670px;width:80px" data-var-text="t02_fin">0</div>
+        <div data-hf-id="hf-69a3" class="t b c num" style="left:750px;width:84px" data-var-text="t02_total">0</div>
+      </div>
+      <div data-hf-id="hf-kyw0" id="std-row-3" class="row mask" style="left:90px;top:440px">
+        <div data-hf-id="hf-lice" class="fill"></div><div data-hf-id="hf-gbb1" class="plate"></div>
+        <div data-hf-id="hf-0nud" class="t b c rk" style="left:0;width:84px">3</div>
+        <div data-hf-id="hf-dx3e" class="t b nm" style="left:112px" data-var-text="t03_team">TEAM 03</div>
+        <div data-hf-id="hf-jm3h" class="t sb c num" style="left:490px;width:80px" data-var-text="t03_wwcd">0</div>
+        <div data-hf-id="hf-ai9v" class="t sb c num" style="left:580px;width:80px" data-var-text="t03_place">0</div>
+        <div data-hf-id="hf-3m0f" class="t sb c num" style="left:670px;width:80px" data-var-text="t03_fin">0</div>
+        <div data-hf-id="hf-r67w" class="t b c num" style="left:750px;width:84px" data-var-text="t03_total">0</div>
+      </div>
+      <div data-hf-id="hf-09mh" id="std-row-4" class="row mask" style="left:90px;top:518px">
+        <div data-hf-id="hf-l41d" class="fill"></div><div data-hf-id="hf-gpm2" class="plate"></div>
+        <div data-hf-id="hf-3fzk" class="t b c rk" style="left:0;width:84px">4</div>
+        <div data-hf-id="hf-dbx6" class="t b nm" style="left:112px" data-var-text="t04_team">TEAM 04</div>
+        <div data-hf-id="hf-n2im" class="t sb c num" style="left:490px;width:80px" data-var-text="t04_wwcd">0</div>
+        <div data-hf-id="hf-yxke" class="t sb c num" style="left:580px;width:80px" data-var-text="t04_place">0</div>
+        <div data-hf-id="hf-ie62" class="t sb c num" style="left:670px;width:80px" data-var-text="t04_fin">0</div>
+        <div data-hf-id="hf-che9" class="t b c num" style="left:750px;width:84px" data-var-text="t04_total">0</div>
+      </div>
+      <div data-hf-id="hf-rwru" id="std-row-5" class="row mask" style="left:90px;top:596px">
+        <div data-hf-id="hf-kpqc" class="fill"></div><div data-hf-id="hf-mr4b" class="plate"></div>
+        <div data-hf-id="hf-31oj" class="t b c rk" style="left:0;width:84px">5</div>
+        <div data-hf-id="hf-saae" class="t b nm" style="left:112px" data-var-text="t05_team">TEAM 05</div>
+        <div data-hf-id="hf-nynf" class="t sb c num" style="left:490px;width:80px" data-var-text="t05_wwcd">0</div>
+        <div data-hf-id="hf-fp6l" class="t sb c num" style="left:580px;width:80px" data-var-text="t05_place">0</div>
+        <div data-hf-id="hf-fl1h" class="t sb c num" style="left:670px;width:80px" data-var-text="t05_fin">0</div>
+        <div data-hf-id="hf-56ia" class="t b c num" style="left:750px;width:84px" data-var-text="t05_total">0</div>
+      </div>
+      <div data-hf-id="hf-pcom" id="std-row-6" class="row mask" style="left:90px;top:674px">
+        <div data-hf-id="hf-kbfb" class="fill"></div><div data-hf-id="hf-n5fc" class="plate"></div>
+        <div data-hf-id="hf-2ndi" class="t b c rk" style="left:0;width:84px">6</div>
+        <div data-hf-id="hf-a3ou" class="t b nm" style="left:112px" data-var-text="t06_team">TEAM 06</div>
+        <div data-hf-id="hf-rsfo" class="t sb c num" style="left:490px;width:80px" data-var-text="t06_wwcd">0</div>
+        <div data-hf-id="hf-qlao" class="t sb c num" style="left:580px;width:80px" data-var-text="t06_place">0</div>
+        <div data-hf-id="hf-chow" class="t sb c num" style="left:670px;width:80px" data-var-text="t06_fin">0</div>
+        <div data-hf-id="hf-uv0v" class="t b c num" style="left:750px;width:84px" data-var-text="t06_total">0</div>
+      </div>
+      <div data-hf-id="hf-on12" id="std-row-7" class="row mask" style="left:90px;top:752px">
+        <div data-hf-id="hf-jx4a" class="fill"></div><div data-hf-id="hf-lyi9" class="plate"></div>
+        <div data-hf-id="hf-292h" class="t b c rk" style="left:0;width:84px">7</div>
+        <div data-hf-id="hf-8fpe" class="t b nm" style="left:112px" data-var-text="t07_team">TEAM 07</div>
+        <div data-hf-id="hf-lvlt" class="t sb c num" style="left:490px;width:80px" data-var-text="t07_wwcd">0</div>
+        <div data-hf-id="hf-64ev" class="t sb c num" style="left:580px;width:80px" data-var-text="t07_place">0</div>
+        <div data-hf-id="hf-cadn" class="t sb c num" style="left:670px;width:80px" data-var-text="t07_fin">0</div>
+        <div data-hf-id="hf-e4fk" class="t b c num" style="left:750px;width:84px" data-var-text="t07_total">0</div>
+      </div>
+      <div data-hf-id="hf-b3h6" id="std-row-8" class="row mask" style="left:90px;top:830px">
+        <div data-hf-id="hf-jit9" class="fill"></div><div data-hf-id="hf-mcta" class="plate"></div>
+        <div data-hf-id="hf-yob8" class="t b c rk" style="left:0;width:84px">8</div>
+        <div data-hf-id="hf-se42" class="t b nm" style="left:112px" data-var-text="t08_team">TEAM 08</div>
+        <div data-hf-id="hf-hkz6" class="t sb c num" style="left:490px;width:80px" data-var-text="t08_wwcd">0</div>
+        <div data-hf-id="hf-n8qq" class="t sb c num" style="left:580px;width:80px" data-var-text="t08_place">0</div>
+        <div data-hf-id="hf-qpxi" class="t sb c num" style="left:670px;width:80px" data-var-text="t08_fin">0</div>
+        <div data-hf-id="hf-hkz9" class="t b c num" style="left:750px;width:84px" data-var-text="t08_total">0</div>
+      </div>
+      <div data-hf-id="hf-e4yw" class="abs sthead" id="std-head-9" style="left:990px">
+        <div data-hf-id="hf-kl3m" class="abs b c hl" style="left:0;width:84px;top:8px;font-size:22px">#</div><div data-hf-id="hf-cj7i" class="abs b hl" style="left:112px;top:8px;font-size:22px">TEAM</div>
+        <div data-hf-id="hf-z1ym" class="abs b c hl" style="left:490px;width:80px;top:9px;font-size:20px">WWCD</div><div data-hf-id="hf-dgok" class="abs b c hl" style="left:580px;width:80px;top:9px;font-size:20px">PLACE</div><div data-hf-id="hf-07g8" class="abs b c hl" style="left:670px;width:80px;top:9px;font-size:20px">FIN</div><div data-hf-id="hf-dm9q" class="abs b c hl" style="left:750px;width:84px;top:9px;font-size:20px">TOTAL</div>
+      </div>
+      <div data-hf-id="hf-e4xr" id="std-row-9" class="row mask" style="left:990px;top:284px">
+        <div data-hf-id="hf-pheo" class="fill"></div><div data-hf-id="hf-occf" class="plate"></div>
+        <div data-hf-id="hf-ya07" class="t b c rk" style="left:0;width:84px">9</div>
+        <div data-hf-id="hf-y1xi" class="t b nm" style="left:112px" data-var-text="t09_team">TEAM 09</div>
+        <div data-hf-id="hf-unv3" class="t sb c num" style="left:490px;width:80px" data-var-text="t09_wwcd">0</div>
+        <div data-hf-id="hf-8ooh" class="t sb c num" style="left:580px;width:80px" data-var-text="t09_place">0</div>
+        <div data-hf-id="hf-lrcx" class="t sb c num" style="left:670px;width:80px" data-var-text="t09_fin">0</div>
+        <div data-hf-id="hf-n1c6" class="t b c num" style="left:750px;width:84px" data-var-text="t09_total">0</div>
+      </div>
+      <div data-hf-id="hf-50de" id="std-row-10" class="row mask" style="left:990px;top:362px">
+        <div data-hf-id="hf-p33n" class="fill"></div><div data-hf-id="hf-oqng" class="plate"></div>
+        <div data-hf-id="hf-zjxp" class="t b c rk" style="left:0;width:84px">10</div>
+        <div data-hf-id="hf-cw9e" class="t b nm" style="left:112px" data-var-text="t10_team">TEAM 10</div>
+        <div data-hf-id="hf-4kzx" class="t sb c num" style="left:490px;width:80px" data-var-text="t10_wwcd">0</div>
+        <div data-hf-id="hf-14s3" class="t sb c num" style="left:580px;width:80px" data-var-text="t10_place">0</div>
+        <div data-hf-id="hf-u0an" class="t sb c num" style="left:670px;width:80px" data-var-text="t10_fin">0</div>
+        <div data-hf-id="hf-3iu8" class="t b c num" style="left:750px;width:84px" data-var-text="t10_total">0</div>
+      </div>
+      <div data-hf-id="hf-yin6" id="std-row-11" class="row mask" style="left:990px;top:440px">
+        <div data-hf-id="hf-y2qp" class="fill"></div><div data-hf-id="hf-aijg" class="plate"></div>
+        <div data-hf-id="hf-zy8q" class="t b c rk" style="left:0;width:84px">11</div>
+        <div data-hf-id="hf-yaaq" class="t b nm" style="left:112px" data-var-text="t11_team">TEAM 11</div>
+        <div data-hf-id="hf-ygls" class="t sb c num" style="left:490px;width:80px" data-var-text="t11_wwcd">0</div>
+        <div data-hf-id="hf-afx8" class="t sb c num" style="left:580px;width:80px" data-var-text="t11_place">0</div>
+        <div data-hf-id="hf-4rh0" class="t sb c num" style="left:670px;width:80px" data-var-text="t11_fin">0</div>
+        <div data-hf-id="hf-w6nz" class="t b c num" style="left:750px;width:84px" data-var-text="t11_total">0</div>
+      </div>
+      <div data-hf-id="hf-blkt" id="std-row-12" class="row mask" style="left:990px;top:518px">
+        <div data-hf-id="hf-yh1q" class="fill"></div><div data-hf-id="hf-a48f" class="plate"></div>
+        <div data-hf-id="hf-0cjr" class="t b c rk" style="left:0;width:84px">12</div>
+        <div data-hf-id="hf-mmi2" class="t b nm" style="left:112px" data-var-text="t12_team">TEAM 12</div>
+        <div data-hf-id="hf-jllz" class="t sb c num" style="left:490px;width:80px" data-var-text="t12_wwcd">0</div>
+        <div data-hf-id="hf-fqyx" class="t sb c num" style="left:580px;width:80px" data-var-text="t12_place">0</div>
+        <div data-hf-id="hf-elq1" class="t sb c num" style="left:670px;width:80px" data-var-text="t12_fin">0</div>
+        <div data-hf-id="hf-qyzm" class="t b c num" style="left:750px;width:84px" data-var-text="t12_total">0</div>
+      </div>
+      <div data-hf-id="hf-9rpw" id="std-row-13" class="row mask" style="left:990px;top:596px">
+        <div data-hf-id="hf-yvcr" class="fill"></div><div data-hf-id="hf-9pxe" class="plate"></div>
+        <div data-hf-id="hf-0qus" class="t b c rk" style="left:0;width:84px">13</div>
+        <div data-hf-id="hf-zugy" class="t b nm" style="left:112px" data-var-text="t13_team">TEAM 13</div>
+        <div data-hf-id="hf-qc4q" class="t sb c num" style="left:490px;width:80px" data-var-text="t13_wwcd">0</div>
+        <div data-hf-id="hf-462i" class="t sb c num" style="left:580px;width:80px" data-var-text="t13_place">0</div>
+        <div data-hf-id="hf-c4fy" class="t sb c num" style="left:670px;width:80px" data-var-text="t13_fin">0</div>
+        <div data-hf-id="hf-4akh" class="t b c num" style="left:750px;width:84px" data-var-text="t13_total">0</div>
+      </div>
+      <div data-hf-id="hf-a0fq" id="std-row-14" class="row mask" style="left:990px;top:674px">
+        <div data-hf-id="hf-z9ns" class="fill"></div><div data-hf-id="hf-9bmd" class="plate"></div>
+        <div data-hf-id="hf-155t" class="t b c rk" style="left:0;width:84px">14</div>
+        <div data-hf-id="hf-snua" class="t b nm" style="left:112px" data-var-text="t14_team">TEAM 14</div>
+        <div data-hf-id="hf-8zap" class="t sb c num" style="left:490px;width:80px" data-var-text="t14_wwcd">0</div>
+        <div data-hf-id="hf-jt8n" class="t sb c num" style="left:580px;width:80px" data-var-text="t14_place">0</div>
+        <div data-hf-id="hf-6hcr" class="t sb c num" style="left:670px;width:80px" data-var-text="t14_fin">0</div>
+        <div data-hf-id="hf-5ang" class="t b c num" style="left:750px;width:84px" data-var-text="t14_total">0</div>
+      </div>
+      <div data-hf-id="hf-76ew" id="std-row-15" class="row mask" style="left:990px;top:752px">
+        <div data-hf-id="hf-whil" class="fill"></div><div data-hf-id="hf-c3rk" class="plate"></div>
+        <div data-hf-id="hf-1jgu" class="t b c rk" style="left:0;width:84px">15</div>
+        <div data-hf-id="hf-e8bm" class="t b nm" style="left:112px" data-var-text="t15_team">TEAM 15</div>
+        <div data-hf-id="hf-b678" class="t sb c num" style="left:490px;width:80px" data-var-text="t15_wwcd">0</div>
+        <div data-hf-id="hf-gt34" class="t sb c num" style="left:580px;width:80px" data-var-text="t15_place">0</div>
+        <div data-hf-id="hf-xxuo" class="t sb c num" style="left:670px;width:80px" data-var-text="t15_fin">0</div>
+        <div data-hf-id="hf-bciz" class="t b c num" style="left:750px;width:84px" data-var-text="t15_total">0</div>
+      </div>
+      <div data-hf-id="hf-sdgu" id="std-row-16" class="row mask" style="left:990px;top:830px">
+        <div data-hf-id="hf-wvtm" class="fill"></div><div data-hf-id="hf-bpgj" class="plate"></div>
+        <div data-hf-id="hf-1xrv" class="t b c rk" style="left:0;width:84px">16</div>
+        <div data-hf-id="hf-vx6i" class="t b nm" style="left:112px" data-var-text="t16_team">TEAM 16</div>
+        <div data-hf-id="hf-oycb" class="t sb c num" style="left:490px;width:80px" data-var-text="t16_wwcd">0</div>
+        <div data-hf-id="hf-xvl9" class="t sb c num" style="left:580px;width:80px" data-var-text="t16_place">0</div>
+        <div data-hf-id="hf-dzit" class="t sb c num" style="left:670px;width:80px" data-var-text="t16_fin">0</div>
+        <div data-hf-id="hf-syu6" class="t b c num" style="left:750px;width:84px" data-var-text="t16_total">0</div>
+      </div>
+      <div data-hf-id="hf-xm2i" class="abs mask" style="left:721.85px;top:990px;width:476.31px;height:43.341px;border-radius:14px"><div data-hf-id="hf-v0i9" id="std-live" class="live" style="left:0;top:0"><span data-hf-id="hf-udlg">Live on</span><span data-hf-id="hf-hz5d" style="position:relative;width:28.536px;height:21.198px;flex:none"><img data-hf-id="hf-k9ff" src="assets/img/yt.svg" alt=""></span><span data-hf-id="hf-oz4e" style="position:relative;width:22.829px;height:21.198px;flex:none"><img data-hf-id="hf-5zoo" src="assets/img/ig.svg" alt=""></span><span data-hf-id="hf-dv7i">@sageclub.rishihood</span></div></div>
+      <div data-hf-id="hf-7hi7" class="partners" style="left:1500px;top:948px">
+        <div data-hf-id="hf-f63v" class="abs" id="std-sage" style="left:0;top:6px;width:80.93px;height:92px"><img data-hf-id="hf-mzis" src="assets/img/sage-white.svg" alt=""></div>
+        <div data-hf-id="hf-ru1l" class="abs" id="std-pdiv" style="left:112.93px;top:17px;width:3px;height:70px;background:var(--white)"></div>
+        <div data-hf-id="hf-ad4j" class="abs" id="std-damru" style="left:147.93px;top:0;width:191.213px;height:104px"><img data-hf-id="hf-v9c8" src="assets/img/damru-cream.svg" alt=""></div>
+      </div>
+    </div>
+    <div data-hf-id="hf-e8ja" id="std-cov-in" class="cover cov-in" data-layout-allow-occlusion="" data-layout-ignore=""><div data-hf-id="hf-re2w" class="c1"></div><div data-hf-id="hf-01yr" class="c2"></div><div data-hf-id="hf-w3uq" class="c3"></div></div>
+    <div data-hf-id="hf-f1os" id="std-cov-out" class="cover cov-out" data-layout-allow-occlusion="" data-layout-ignore=""><div data-hf-id="hf-nw5c" class="c1"></div><div data-hf-id="hf-npeb" class="c2"></div><div data-hf-id="hf-sfl2" class="c3"></div></div>
+  </div>
+  <script>
+    (() => {
+      const tl = gsap.timeline({ paused: true });
+tl.set("[data-hf-id=\"hf-zugy\"]", { x: 0, y: 0, data: "hf-hold" }, 0);
+
+      // shutter: every clip opens from and closes to solid teal, so clips chain without a jump
+      tl.fromTo("#std-cov-in", { x: 240 }, { x: 3000, duration: 0.95, ease: "power3.inOut" }, 0);
+      tl.fromTo("#std-cov-out", { x: -3300 }, { x: 380, duration: 0.8, ease: "power3.inOut" }, 11.05);
+      tl.fromTo("#std-stage", { x: 0 }, { x: 140, duration: 0.7, ease: "power3.in" }, 11.05);
+      // the world: strips, wedge, ghost type
+      tl.fromTo("#std-strip-l", { y: -1080 }, { y: 0, duration: 0.75, ease: "expo.out" }, 0.35);
+      tl.fromTo("#std-strip-r", { y: 1080 }, { y: 0, duration: 0.75, ease: "expo.out" }, 0.4);
+      tl.fromTo("#std-gap", { x: -776 }, { x: 0, duration: 0.8, ease: "expo.out" }, 0.45);
+      tl.fromTo("#std-wedge", { x: -716 }, { x: 0, duration: 0.9, ease: "expo.out" }, 0.53);
+      // constant-speed background: exactly the Figma layout at 6s
+      tl.fromTo("#std-run-l", { y: -240 }, { y: 240, duration: 12, ease: "none" }, 0);
+      tl.fromTo("#std-run-r", { y: 240 }, { y: -240, duration: 12, ease: "none" }, 0);
+      tl.fromTo("#std-ghost1", { x: 48 }, { x: -48, duration: 12, ease: "none" }, 0);
+      tl.fromTo("#std-ghost2", { x: -48 }, { x: 48, duration: 12, ease: "none" }, 0);
+      // logos
+      tl.fromTo("#std-rishi", { y: -150 }, { y: 0, duration: 0.6, ease: "power4.out" }, 0.6);
+      tl.fromTo("#std-bgmi", { y: -170 }, { y: 0, duration: 0.6, ease: "power4.out" }, 0.68);
+      tl.fromTo("#std-live", { y: 46 }, { y: 0, duration: 0.5, ease: "power4.out" }, 2.3);
+      tl.fromTo("#std-sage", { y: 150 }, { y: 0, duration: 0.55, ease: "power4.out" }, 2.35);
+      tl.fromTo("#std-pdiv", { scaleY: 0 }, { scaleY: 1, duration: 0.35, ease: "power3.out" }, 2.45);
+      tl.fromTo("#std-damru", { y: 150 }, { y: 0, duration: 0.55, ease: "power4.out" }, 2.45);
+      // title: letters drop in from the centre out
+      tl.fromTo("#std-title .ch", { y: -175 }, { y: 0, duration: 0.6, ease: "power4.out", stagger: { each: 0.03, from: "center" } }, 0.6);
+      [1, 9].forEach((from, c) => {
+        tl.fromTo("#std-head-" + from, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.6, ease: "expo.out" }, 0.95 + c * 0.12);
+        tl.fromTo("#std-head-" + from + " .hl", { opacity: 0 }, { opacity: 1, duration: 0.2, stagger: 0.04, ease: "power2.out" }, 1.1 + c * 0.12);
+        for (let i = 0; i < 8; i++) {
+          const r = "#std-row-" + (from + i), t = 1.1 + i * 0.1 + c * 0.14;
+          tl.fromTo(r + " .plate", { x: -86 }, { x: 0, duration: 0.4, ease: "power4.out" }, t);
+          tl.fromTo(r + " .fill", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "expo.out" }, t + 0.04);
+          tl.fromTo(r + " .rk", { y: 66 }, { y: 0, duration: 0.4, ease: "power4.out" }, t + 0.1);
+          tl.fromTo(r + " .nm", { x: -60, opacity: 0 }, { x: 0, opacity: 1, duration: 0.45, ease: "power4.out" }, t + 0.14);
+          tl.fromTo(r + " .num", { y: 66 }, { y: 0, duration: 0.5, stagger: 0.07, ease: "power4.out" }, t + 0.25);
+tl.to("[data-hf-id=\"hf-zugy\"]", { keyframes: { "0%": { x: 0, y: 0 } }, duration: 1 }, 36.433);
+        }
+      });
+      window.__timelines = window.__timelines || {};
+      window.__timelines["standings"] = tl;
+    })();
+  </script>
+</template>
