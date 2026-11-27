@@ -3,8 +3,5 @@
   "framework": null,
   "buildCommand": "rm -rf public && cp -R obs public && cp -R assets compositions public/",
   "outputDirectory": "public",
-  "cleanUrls": true,
-  "functions": {
-    "api/agent.js": { "maxDuration": 300 }
-  }
+  "cleanUrls": true
 }

@@ -1,6 +1,5 @@
 // Shared data layer for the broadcast graphics. Files starting with "_" are not routes on Vercel.
 // Storage is Upstash Redis over its REST API (Vercel Marketplace sets these env vars).
-import { timingSafeEqual } from "node:crypto";
 
 export const KEYS = { standings: "cct:standings", winner: "cct:winner", matches: "cct:matches" };
 
@@ -29,12 +28,6 @@ export async function load(key, fallback) {
 export async function save(key, value) {
   await redis(["SET", key, JSON.stringify(value)]);
   return value;
-}
-
-export function authorized(req) {
-  const want = Buffer.from(process.env.ADMIN_PASSWORD || "");
-  const got = Buffer.from(String(req.headers["x-admin-password"] || ""));
-  return want.length > 0 && want.length === got.length && timingSafeEqual(want, got);
 }
 
 export const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -77,14 +70,13 @@ export function ranked(teams) {
     .sort((a, b) => b.total - a.total || b.wwcd - a.wwcd || b.place - a.place || b.fin - a.fin || last(a) - last(b));
 }
 
-// GET is public (OBS reads it); PUT needs the admin password.
+// GET is read by OBS; PUT is used by /admin.
 export function tableHandler(key, clean, empty, store = data => save(key, data)) {
   return async function handler(req, res) {
     res.setHeader("Cache-Control", "no-store");
     if (!configured()) return res.status(503).json({ error: "Storage is not connected" });
     if (req.method === "GET") return res.status(200).json(await load(key, empty));
     if (req.method === "PUT") {
-      if (!authorized(req)) return res.status(401).json({ error: "Wrong password" });
       const data = clean(req.body);
       if (!data) return res.status(400).json({ error: "Invalid body" });
       return res.status(200).json(await store(data));

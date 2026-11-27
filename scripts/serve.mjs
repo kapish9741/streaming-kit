@@ -1,6 +1,5 @@
 // Local stand-in for the Vercel deployment: serves obs/ (plus assets/ and compositions/)
 // at the site root and runs the api/*.js handlers. Redis is emulated with .local/db.json.
-// CSV import needs GROQ_API_KEY.
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
@@ -9,7 +8,6 @@ const root = path.resolve(import.meta.dirname, "..");
 const port = Number(process.env.PORT) || 3000;
 const dbFile = path.join(root, ".local", "db.json");
 
-process.env.ADMIN_PASSWORD ||= "admin";
 process.env.KV_REST_API_URL = `http://127.0.0.1:${port}/__redis`;
 process.env.KV_REST_API_TOKEN = "local";
 const handlers = {};
@@ -61,5 +59,5 @@ http.createServer(async (req, res) => {
   res.setHeader("Content-Type", types[path.extname(file)] || "application/octet-stream");
   fs.createReadStream(file).pipe(res);
 }).listen(port, () => {
-  console.log(`CCT graphics on http://localhost:${port}  (admin password: ${process.env.ADMIN_PASSWORD})`);
+  console.log(`CCT graphics on http://localhost:${port}`);
 });

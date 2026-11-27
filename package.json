@@ -8,8 +8,5 @@
     "check": "npx --yes hyperframes@0.9.86 check",
     "render": "npx --yes hyperframes@0.9.86 render",
     "publish": "npx --yes hyperframes@0.9.86 publish"
-  },
-  "dependencies": {
-    "groq-sdk": "^1.6.0"
   }
 }

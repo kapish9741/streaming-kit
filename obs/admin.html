@@ -18,7 +18,6 @@
     input { font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:6px; padding:8px 10px; width:100%; }
     input:focus { outline:2px solid var(--red); outline-offset:-1px; }
     input[type=number] { text-align:center; }
-    #pw { max-width:220px; }
     button { font:inherit; font-weight:700; color:var(--ink); background:var(--red); border:0; border-radius:6px; padding:9px 18px; cursor:pointer; }
     button.ghost { background:transparent; border:1px solid var(--line); }
     button:disabled { opacity:.5; cursor:default; }
@@ -73,12 +72,11 @@
 <body>
   <header>
     <h1>CCT score desk</h1>
-    <input id="pw" type="password" placeholder="Admin password" autocomplete="current-password" />
   </header>
   <main>
     <section>
       <h2>Import CSV</h2>
-      <p class="hint">One team per line: <b>team name, kills, placement points, total points</b>. Commas, pipes, tabs or semicolons all work, with or without a header row. Groq reads the file; check the preview, then apply.</p>
+      <p class="hint">One team per line: <b>team name | placement points | kill points | total points</b>. Pipes, commas, tabs or semicolons all work, with or without a header row. Each match file is added to the standings, which re-sort by total, and the winner graphic updates to that match&rsquo;s winner. Check the preview, then apply.</p>
       <div class="card">
         <div class="modes" role="radiogroup" aria-label="What the file contains">
           <label><input type="radio" name="mode" value="match" checked /> Match result — adds to standings</label>
@@ -88,14 +86,14 @@
           <label id="matchWrap">Match no.<input id="match" type="number" min="1" inputmode="numeric" placeholder="1" /></label>
           <div id="drop" tabindex="0" role="button" aria-label="Choose CSV file"><span id="dropText"><b>Choose CSV</b>&nbsp;or drop it here</span></div>
           <input id="file" type="file" accept=".csv,.txt,.tsv,text/csv,text/plain" hidden />
-          <button id="read" type="button" disabled>Read with Groq</button>
+          <button id="read" type="button" disabled>Read file</button>
         </div>
         <span id="importStatus" class="status"></span>
         <ul class="msgs" id="msgs"></ul>
         <div id="preview" hidden>
           <div class="wrap">
             <table>
-              <thead><tr><th>#</th><th>Team</th><th>Kills</th><th>Placement</th><th>Total</th></tr></thead>
+              <thead><tr><th>#</th><th>Team</th><th>Placement</th><th>Kills</th><th>Total</th></tr></thead>
               <tbody id="previewRows"></tbody>
             </table>
           </div>
@@ -125,7 +123,7 @@
 
     <section>
       <h2>Match winner</h2>
-      <p class="hint">Shown on the winner graphic. A match import sets it to the team with 10 placement points. Total = kills + placement points.</p>
+      <p class="hint">Shown on the winner graphic. A match import sets it to the team with the most placement points in that file (ties: most kills). Total = kills + placement points.</p>
       <div class="grid" id="winner">
         <label class="wide">Banner<input id="w-tag" maxlength="40" placeholder="MATCH 1 WINNER" /></label>
         <label class="wide">Team<input id="w-team" maxlength="40" /></label>
@@ -142,13 +140,6 @@
 
   <script>
     const $ = id => document.getElementById(id);
-    const pw = $("pw");
-    const store = {
-      get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-      set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
-    };
-    pw.value = store.get("cct-admin-pw") || "";
-    pw.addEventListener("change", () => store.set("cct-admin-pw", pw.value));
 
     const n = v => Math.max(0, Math.trunc(Number(v)) || 0);
     function say(el, msg, err) { el.textContent = msg; el.className = "status" + (err ? " err" : ""); }
@@ -157,11 +148,10 @@
       const r = await fetch(path, {
         cache: "no-store",
         ...opts,
-        headers: { "Content-Type": "application/json", "X-Admin-Password": pw.value, ...(opts.headers || {}) },
+        headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
       });
       const data = await r.json().catch(() => ({}));
       if (!r.ok) { const e = new Error(data.error || "Request failed (" + r.status + ")"); e.status = r.status; throw e; }
-      if (opts.method) store.set("cct-admin-pw", pw.value);
       return data;
     }
 
@@ -271,7 +261,7 @@
       label.textContent = "";
       const b = document.createElement("b"); b.textContent = file.name; label.appendChild(b);
       readBtn.disabled = !csv.trim();
-      say(st, csv.trim() ? "Ready. Press “Read with Groq”." : "The file is empty.", !csv.trim());
+      say(st, csv.trim() ? "Ready. Press “Read file”." : "The file is empty.", !csv.trim());
     }
     const drop = $("drop");
     drop.onclick = () => $("file").click();
@@ -283,7 +273,7 @@
 
     readBtn.onclick = async () => {
       reset();
-      readBtn.disabled = true; say(st, "Groq is reading the file…");
+      readBtn.disabled = true; say(st, "Reading the file…");
       try {
         parsed = await api("/api/import", { method: "POST", body: JSON.stringify({ action: "parse", mode: mode(), csv }) });
         list(parsed.errors, "e");
@@ -294,11 +284,12 @@
           const tr = document.createElement("tr");
           tr.innerHTML = '<td class="n"></td><td></td><td class="n"></td><td class="n"></td><td class="n"></td>';
           const c = tr.children, sum = r.kills + r.placement_points;
-          c[0].textContent = i + 1; c[1].textContent = r.team; c[2].textContent = r.kills; c[3].textContent = r.placement_points;
+          c[0].textContent = i + 1; c[1].textContent = r.team; c[2].textContent = r.placement_points; c[3].textContent = r.kills;
           c[4].textContent = sum === r.total_points ? sum : sum + " (file says " + r.total_points + ")";
           if (sum !== r.total_points) c[4].className = "n bad";
           body.appendChild(tr);
         });
+        if (mode() === "match" && parsed.nextMatch) $("match").value = parsed.nextMatch;
         preview.hidden = false;
         applyBtn.disabled = parsed.errors.length > 0;
         say(st, parsed.errors.length ? "Fix the file and read it again." : parsed.rows.length + " teams read. Check them, then apply.", parsed.errors.length > 0);

@@ -1,26 +1,11 @@
-// CSV import: "team name | kills | placement points | total points".
-// action "parse": Groq reads the file (any separator, header or not) into rows, matching
-//   team names to the ones already in the table; the server then checks the numbers.
+// CSV import: "team name | placement points | kill points | total points".
+// action "parse": reads the file (comma, pipe, tab or semicolon; header optional) into rows,
+//   matching team names to the ones already in the table; the server then checks the numbers.
 // action "apply": writes checked rows either as one match (added to the standings) or as
 //   the whole overall table.
-import Groq from "groq-sdk";
-import { KEYS, PLACEMENT_POINTS, authorized, cleanStandings, cleanWinner, configured, load, norm, ranked, save } from "./_store.js";
+import { KEYS, PLACEMENT_POINTS, cleanStandings, cleanWinner, configured, load, norm, ranked, save } from "./_store.js";
 
-const MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
 const MAX_CSV = 100_000;
-
-const PROMPT = `You convert a tournament points file into JSON.
-Each line of the file is one team with: team name, kills, placement points, total points.
-Columns may be separated by commas, pipes, tabs or semicolons, and the file may have a header row, quotes, extra spaces, blank lines or extra columns.
-
-Return only this JSON object:
-{"rows":[{"team":string,"kills":integer,"placement_points":integer,"total_points":integer}],"notes":[string]}
-
-Rules:
-- One row per team, in the same order as the file. Skip header and blank lines.
-- Copy every number exactly as written. Do not calculate, correct or fill in numbers.
-- If a team name clearly refers to one of the existing team names given (different case, spacing, punctuation or a clan tag), use the existing spelling. Otherwise keep the name from the file.
-- If a value is missing or unreadable, use 0 and say so in notes.`;
 
 const int = v => (Number.isFinite(Number(v)) ? Math.trunc(Number(v)) : NaN);
 
@@ -44,8 +29,8 @@ function check(rawRows, mode, existing) {
     if (r.kills + r.placement_points !== r.total_points) {
       warnings.push(`${at}: total ${r.total_points} ≠ kills ${r.kills} + placement ${r.placement_points}. Totals are recalculated from kills + placement.`);
     }
-    if (mode === "match" && !PLACEMENT_POINTS.concat(0).includes(r.placement_points)) {
-      errors.push(`${at}: ${r.placement_points} is not a valid placement score (10, 6, 5, 4, 3, 2, 1 or 0).`);
+    if (mode === "match" && Number.isInteger(r.placement_points) && !PLACEMENT_POINTS.concat(0).includes(r.placement_points)) {
+      warnings.push(`${at}: ${r.placement_points} is not a usual placement score (10, 6, 5, 4, 3, 2, 1 or 0).`);
     }
     if (existing.length && r.team && !existing.some(n => norm(n) === norm(r.team))) {
       warnings.push(`${at}: new team, not in the current table.`);
@@ -60,29 +45,55 @@ function check(rawRows, mode, existing) {
       const count = rows.filter(r => r.placement_points === Number(pts)).length;
       if (count > max) warnings.push(`${count} teams have ${pts} placement points; only ${max} should.`);
     }
-    if (!rows.some(r => r.placement_points === 10)) warnings.push("No team has 10 placement points, so no chicken dinner or winner graphic for this match.");
+    if (!rows.some(r => r.placement_points === 10)) warnings.push("No team has 10 placement points, so no chicken dinner this match; the winner graphic shows the team with the most placement points.");
   }
   return { rows, errors, warnings };
 }
 
-async function parse(csv, existing) {
-  const groq = new Groq();
-  const completion = await groq.chat.completions.create({
-    model: MODEL,
-    temperature: 0,
-    response_format: { type: "json_object" },
-    messages: [
-      { role: "system", content: PROMPT },
-      { role: "user", content: `Existing team names: ${existing.length ? existing.join(", ") : "(none yet)"}\n\nFile:\n${csv}` },
-    ],
-  });
-  const text = completion.choices[0]?.message?.content || "";
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw new Error("Groq did not return valid JSON. Try again or check the file.");
+// Split one line on the given separator, honouring double-quoted cells.
+function cells(line, sep) {
+  const out = [];
+  let cur = "", quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (quoted) {
+      if (c === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+      else if (c === '"') quoted = false;
+      else cur += c;
+    } else if (c === '"') quoted = true;
+    else if (c === sep) { out.push(cur.trim()); cur = ""; }
+    else cur += c;
   }
+  out.push(cur.trim());
+  return out;
 }
+
+// Columns: team name, placement points, kill points, total points. Lines whose numbers
+// don't read (a header row) are skipped; names matching an existing team take its spelling.
+function parse(csv, existing) {
+  const lines = csv.replace(/^\uFEFF/, "").split(/\r?\n/).filter(l => l.trim());
+  const sep = ["|", "\t", ";", ","].find(s => lines.some(l => l.includes(s))) || ",";
+  const notes = [], rows = [];
+  const num = v => (/^-?\d+$/.test(v) ? Number(v) : NaN);
+  for (const line of lines) {
+    const [team = "", place = "", kills = "", total = ""] = cells(line, sep);
+    if (!rows.length && Number.isNaN(num(place)) && Number.isNaN(num(kills))) continue; // header
+    if (!team && !place && !kills) continue;
+    const known = existing.find(n => norm(n) === norm(team));
+    rows.push({ team: known || team, placement_points: num(place), kills: num(kills), total_points: total === "" ? NaN : num(total) });
+  }
+  rows.forEach(r => {
+    if (Number.isNaN(r.total_points) && Number.isInteger(r.kills) && Number.isInteger(r.placement_points)) {
+      r.total_points = r.kills + r.placement_points;
+      notes.push(`${r.team}: no total in the file, using placement + kills.`);
+    }
+  });
+  return { rows, notes };
+}
+
+// Match winner: most placement points, then most kills, then first in the file.
+const matchWinner = rows => rows.reduce((best, r) =>
+  !best || r.placement_points > best.placement_points || (r.placement_points === best.placement_points && r.kills > best.kills) ? r : best, null);
 
 async function applyMatch(match, rows, replace) {
   const standings = await load(KEYS.standings, { teams: [] });
@@ -115,10 +126,8 @@ async function applyMatch(match, rows, replace) {
 
   await save(KEYS.standings, cleanStandings({ teams }));
   await save(KEYS.matches, matches);
-  const first = rows.find(r => r.placement_points === 10);
-  if (first) {
-    await save(KEYS.winner, cleanWinner({ tag: `MATCH ${match} WINNER`, team: find(first.team).name, finishes: first.kills, place: 10 }));
-  }
+  const first = matchWinner(rows);
+  await save(KEYS.winner, cleanWinner({ tag: `MATCH ${match} WINNER`, team: find(first.team).name, finishes: first.kills, place: first.placement_points }));
 }
 
 // Overall file has no chicken dinners or last-match placement, so keep those from the current table.
@@ -137,7 +146,6 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
   if (!configured()) return res.status(503).json({ error: "Storage is not connected" });
-  if (!authorized(req)) return res.status(401).json({ error: "Wrong password" });
 
   const { action, mode, csv, rows, match, replace } = req.body || {};
   if (mode !== "match" && mode !== "overall") return res.status(400).json({ error: "mode must be match or overall" });
@@ -145,13 +153,12 @@ export default async function handler(req, res) {
 
   try {
     if (action === "parse") {
-      if (!process.env.GROQ_API_KEY) return res.status(503).json({ error: "GROQ_API_KEY is not set" });
       if (typeof csv !== "string" || !csv.trim()) return res.status(400).json({ error: "The file is empty" });
       if (csv.length > MAX_CSV) return res.status(413).json({ error: "The file is too large" });
-      const out = await parse(csv, existing);
+      const out = parse(csv, existing);
       const result = check(out.rows, mode, existing);
-      const notes = (Array.isArray(out.notes) ? out.notes : []).map(String).filter(Boolean);
-      return res.status(200).json({ ...result, warnings: notes.concat(result.warnings) });
+      const nextMatch = Math.max(0, ...Object.keys(await load(KEYS.matches, {})).map(Number)) + 1;
+      return res.status(200).json({ ...result, warnings: out.notes.concat(result.warnings), nextMatch });
     }
 
     if (action === "apply") {
@@ -170,9 +177,6 @@ export default async function handler(req, res) {
 
     return res.status(400).json({ error: "action must be parse or apply" });
   } catch (e) {
-    if (e instanceof Groq.AuthenticationError) return res.status(502).json({ error: "GROQ_API_KEY is invalid" });
-    if (e instanceof Groq.RateLimitError) return res.status(429).json({ error: "Groq is rate limited, try again in a moment" });
-    if (e instanceof Groq.APIError) return res.status(502).json({ error: `Groq error ${e.status}: ${e.message}` });
     return res.status(500).json({ error: e.message });
   }
 }
