@@ -2,9 +2,9 @@
 // Storage is Upstash Redis over its REST API (Vercel Marketplace sets these env vars).
 import { timingSafeEqual } from "node:crypto";
 
-export const KEYS = { standings: "cct:standings", winner: "cct:winner", matches: "cct:matches" };
+export const KEYS = { standings: "cct:standings", winner: "cct:winner", matches: "cct:matches", roster: "cct:roster" };
 
-// BGMI placement points for 1st..8th; 9th and below score 0. Each finish is 1 point.
+// Placement points for 1st..8th; 9th-16th score 0. Each finish (kill) is 1 point.
 export const PLACEMENT_POINTS = [10, 6, 5, 4, 3, 2, 1, 1];
 export const placementPoints = placement => PLACEMENT_POINTS[placement - 1] || 0;
 
@@ -38,6 +38,7 @@ export function authorized(req) {
   return want.length > 0 && want.length === got.length && timingSafeEqual(want, got);
 }
 
+export const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
 const int = v => Math.max(0, Math.min(9999, Math.trunc(Number(v)) || 0));
 const text = (v, max) => String(v ?? "").trim().slice(0, max);
 const stamp = () => new Date().toISOString();
@@ -50,9 +51,34 @@ export function cleanStandings(body) {
       wwcd: int(t && t.wwcd),
       place: int(t && t.place),
       fin: int(t && t.fin),
+      last: int(t && t.last), // placement in the most recent match, 0 = unknown
     })),
     updatedAt: stamp(),
   };
+}
+
+export function cleanRoster(body) {
+  if (!body || !Array.isArray(body.teams)) return null;
+  return {
+    teams: body.teams.slice(0, 16)
+      .map(t => ({
+        name: text(t && t.name, 40),
+        players: (Array.isArray(t && t.players) ? t.players : []).map(p => text(p, 30)).filter(Boolean).slice(0, 8),
+      }))
+      .filter(t => t.name),
+    updatedAt: stamp(),
+  };
+}
+
+// Make sure every roster team has a row in the standings (with 0 points).
+export async function seedStandings(roster) {
+  const standings = await load(KEYS.standings, { teams: [] });
+  const teams = standings.teams.filter(t => t.name);
+  const have = new Set(teams.map(t => norm(t.name)));
+  for (const r of roster.teams) {
+    if (teams.length < 16 && !have.has(norm(r.name))) teams.push({ name: r.name, wwcd: 0, place: 0, fin: 0, last: 0 });
+  }
+  return save(KEYS.standings, cleanStandings({ teams }));
 }
 
 export function cleanWinner(body) {
@@ -66,16 +92,18 @@ export function cleanWinner(body) {
   };
 }
 
-// Same order the graphic uses: total, then WWCD, place points, finishes.
+// Tournament ranking (same order as the graphic): total, then chicken dinners, placement
+// points, finish points, then placement in the most recent match (unknown sorts last).
 export function ranked(teams) {
+  const last = t => t.last || 99;
   return teams
     .filter(t => t.name)
     .map(t => ({ ...t, total: t.place + t.fin }))
-    .sort((a, b) => b.total - a.total || b.wwcd - a.wwcd || b.place - a.place || b.fin - a.fin);
+    .sort((a, b) => b.total - a.total || b.wwcd - a.wwcd || b.place - a.place || b.fin - a.fin || last(a) - last(b));
 }
 
 // GET is public (OBS reads it); PUT needs the admin password.
-export function tableHandler(key, clean, empty) {
+export function tableHandler(key, clean, empty, afterSave) {
   return async function handler(req, res) {
     res.setHeader("Cache-Control", "no-store");
     if (!configured()) return res.status(503).json({ error: "Storage is not connected" });
@@ -84,7 +112,9 @@ export function tableHandler(key, clean, empty) {
       if (!authorized(req)) return res.status(401).json({ error: "Wrong password" });
       const data = clean(req.body);
       if (!data) return res.status(400).json({ error: "Invalid body" });
-      return res.status(200).json(await save(key, data));
+      await save(key, data);
+      if (afterSave) await afterSave(data);
+      return res.status(200).json(data);
     }
     res.setHeader("Allow", "GET, PUT");
     return res.status(405).json({ error: "Method not allowed" });

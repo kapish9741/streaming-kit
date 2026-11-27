@@ -96,7 +96,7 @@
     <div>
       <section>
         <h2>Overall standings</h2>
-        <p class="hint">Total = place + finish points. The graphic ranks by total, then WWCD, place and finishes. Rows without a team name are hidden.</p>
+        <p class="hint">Placement: 1st 10, 2nd 6, 3rd 5, 4th 4, 5th 3, 6th 2, 7th–8th 1, 9th–16th 0. One point per finish. Ties break on chicken dinners, then placement points, finish points, and placement in the most recent match (“Last”). Rows without a team name are hidden.</p>
         <div class="bar">
           <button id="saveStd">Save standings</button>
           <button id="sort" class="ghost" type="button">Sort rows by rank</button>
@@ -104,8 +104,23 @@
         </div>
         <div class="wrap">
           <table>
-            <thead><tr><th>#</th><th>Team</th><th>WWCD</th><th>Place</th><th>Fin</th><th>Total</th></tr></thead>
+            <thead><tr><th>#</th><th>Team</th><th>WWCD</th><th>Place</th><th>Fin</th><th title="Placement in the most recent match">Last</th><th>Total</th></tr></thead>
             <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2>Roster</h2>
+        <p class="hint">Team names and their players' in-game names, separated by commas. The AI uses this to tell which team a player belongs to. Saving adds any new team to the standings.</p>
+        <div class="bar">
+          <button id="saveRoster">Save roster</button>
+          <span id="rosterStatus" class="status"></span>
+        </div>
+        <div class="wrap">
+          <table>
+            <thead><tr><th></th><th>Team</th><th style="text-align:left">Players (IGNs)</th></tr></thead>
+            <tbody id="roster"></tbody>
           </table>
         </div>
       </section>
@@ -162,11 +177,13 @@
         tr.innerHTML = '<td class="rk"></td><td><input class="name" maxlength="40" aria-label="Team name"></td>' +
           '<td class="num"><input class="wwcd" type="number" min="0" inputmode="numeric" aria-label="WWCD"></td>' +
           '<td class="num"><input class="place" type="number" min="0" inputmode="numeric" aria-label="Place points"></td>' +
-          '<td class="num"><input class="fin" type="number" min="0" inputmode="numeric" aria-label="Finish points"></td><td class="tot"></td>';
+          '<td class="num"><input class="fin" type="number" min="0" inputmode="numeric" aria-label="Finish points"></td>' +
+          '<td class="num"><input class="last" type="number" min="0" max="16" inputmode="numeric" aria-label="Placement in most recent match"></td><td class="tot"></td>';
         tr.querySelector(".name").value = t.name;
         tr.querySelector(".wwcd").value = t.wwcd;
         tr.querySelector(".place").value = t.place;
         tr.querySelector(".fin").value = t.fin;
+        tr.querySelector(".last").value = t.last || "";
         rows.appendChild(tr);
       }
       updateRanks();
@@ -177,9 +194,11 @@
         wwcd: n(tr.querySelector(".wwcd").value),
         place: n(tr.querySelector(".place").value),
         fin: n(tr.querySelector(".fin").value),
+        last: n(tr.querySelector(".last").value),
       }));
     }
-    const cmp = (a, b) => (b.place + b.fin) - (a.place + a.fin) || b.wwcd - a.wwcd || b.place - a.place || b.fin - a.fin;
+    const cmp = (a, b) => (b.place + b.fin) - (a.place + a.fin) || b.wwcd - a.wwcd || b.place - a.place || b.fin - a.fin ||
+      (a.last || 99) - (b.last || 99);
     function updateRanks() {
       const teams = readStandings();
       const order = teams.map((t, i) => ({ ...t, i })).filter(t => t.name).sort(cmp);
@@ -201,6 +220,39 @@
         const data = await api("/api/standings", { method: "PUT", body: JSON.stringify({ teams: readStandings() }) });
         store.set("cct-admin-pw", pw.value);
         say(st, "Saved " + new Date(data.updatedAt).toLocaleTimeString());
+      } catch (e) { say(st, e.message, true); }
+      btn.disabled = false;
+    };
+
+    /* ---------- roster ---------- */
+    const rosterRows = $("roster");
+    function renderRoster(teams) {
+      rosterRows.innerHTML = "";
+      for (let i = 0; i < 16; i++) {
+        const t = teams[i] || { name: "", players: [] };
+        const tr = document.createElement("tr");
+        tr.innerHTML = '<td class="tot">' + (i + 1) + '</td><td style="width:34%"><input class="name" maxlength="40" aria-label="Team name"></td>' +
+          '<td><input class="players" aria-label="Player in-game names, comma separated" placeholder="IGN1, IGN2, IGN3, IGN4"></td>';
+        tr.querySelector(".name").value = t.name;
+        tr.querySelector(".players").value = t.players.join(", ");
+        rosterRows.appendChild(tr);
+      }
+    }
+    function readRoster() {
+      return [...rosterRows.children].map(tr => ({
+        name: tr.querySelector(".name").value.trim(),
+        players: tr.querySelector(".players").value.split(",").map(p => p.trim()).filter(Boolean),
+      })).filter(t => t.name);
+    }
+    $("saveRoster").onclick = async () => {
+      const btn = $("saveRoster"), st = $("rosterStatus");
+      btn.disabled = true; say(st, "Saving…");
+      try {
+        const data = await api("/api/roster", { method: "PUT", body: JSON.stringify({ teams: readRoster() }) });
+        store.set("cct-admin-pw", pw.value);
+        say(st, "Saved " + new Date(data.updatedAt).toLocaleTimeString());
+        const std = await api("/api/standings");
+        renderStandings(std.teams);
       } catch (e) { say(st, e.message, true); }
       btn.disabled = false;
     };
@@ -265,7 +317,7 @@
         }
       }
       if (!log.children.length) {
-        log.innerHTML = '<div class="empty">Drop, paste or attach match screenshots and say which match it is. The AI updates the tables and the graphics pick up the change on their next loop.</div>';
+        log.innerHTML = '<div class="empty">Paste your teams and player IGNs once, then drop, paste or attach match screenshots and say which match it is. The AI updates the tables and the graphics pick up the change on their next loop.</div>';
       }
     }
 
@@ -342,6 +394,7 @@
         if (data.changed.length) {
           renderStandings(data.standings);
           renderWinner(data.winner);
+          renderRoster(data.roster);
           say($("stdStatus"), "Updated by AI " + new Date().toLocaleTimeString());
         }
       } catch (e) {
@@ -358,12 +411,13 @@
     (async () => {
       const blank = Array.from({ length: 16 }, (_, i) => ({ name: "TEAM " + String(i + 1).padStart(2, "0"), wwcd: 0, place: 0, fin: 0 }));
       try {
-        const [std, win] = await Promise.all([api("/api/standings"), api("/api/winner")]);
+        const [std, win, roster] = await Promise.all([api("/api/standings"), api("/api/winner"), api("/api/roster")]);
         renderStandings(std.teams.length ? std.teams : blank);
         renderWinner(win);
+        renderRoster(roster.teams);
         if (std.updatedAt) say($("stdStatus"), "Last saved " + new Date(std.updatedAt).toLocaleString());
       } catch (e) {
-        renderStandings(blank); renderWinner(null);
+        renderStandings(blank); renderWinner(null); renderRoster([]);
         say($("stdStatus"), "Could not load saved data: " + e.message, true);
       }
     })();

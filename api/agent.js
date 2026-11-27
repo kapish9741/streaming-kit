@@ -4,7 +4,8 @@
 // Files API so the history only carries file ids.
 import Anthropic, { toFile } from "@anthropic-ai/sdk";
 import {
-  KEYS, PLACEMENT_POINTS, authorized, cleanStandings, cleanWinner, configured, load, placementPoints, ranked, save,
+  KEYS, authorized, cleanRoster, cleanStandings, cleanWinner, configured, load, norm, placementPoints,
+  ranked, save, seedStandings,
 } from "./_store.js";
 
 const MAX_STEPS = 12;
@@ -13,13 +14,21 @@ const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif
 const SYSTEM = `You keep score for a BGMI (battlegrounds) college tournament broadcast. The operator sends you screenshots and messages; you keep two tables up to date with your tools, and the on-air graphics read those tables live.
 
 Tables:
-- Overall standings: up to 16 teams, each with WWCD (chicken dinners), place points, finish points. Total = place + finish points. Ranking is computed automatically.
+- Roster: each team's name and its players' in-game names (IGNs).
+- Overall standings: up to 16 teams, each with WWCD (chicken dinners), place points, finish points, and placement in the most recent match. Total = place + finish points. Ranking is computed automatically.
 - Match winner: the team shown on the "MATCH N WINNER" graphic, with that match's finishes, place points and total.
 
-Scoring: placement points for 1st to 8th are ${PLACEMENT_POINTS.join(", ")}; 9th and below get 0. Each finish (kill) is 1 point. The 1st-place team gets 1 WWCD.
+Scoring rules:
+- Placement points: 1st 10, 2nd 6, 3rd 5, 4th 4, 5th 3, 6th 2, 7th-8th 1, 9th-16th 0.
+- Finish points: 1 point per kill.
+- The 1st-place team gets 1 chicken dinner (WWCD).
+- Ranking: total points, then tie-breakers in order: total chicken dinners, accumulated placement points, accumulated finish points, placement in the most recent match.
 
 How to work:
-- Call get_tables first so you know the current team names and which matches are already applied.
+- Call get_tables first so you know the roster, the current team names and which matches are already applied.
+- Result screenshots often show players' IGNs instead of team names. Use the roster to work out each player's team; a team's finishes are the sum of its players' kills. IGNs in screenshots can be cut off or have clan tags or odd characters, so match on the clearly recognisable part. If an IGN does not match any roster player, ask instead of guessing.
+- When a roster exists, only report results for roster teams, using the roster's team name.
+- When the operator gives you team names and player IGNs, save them with set_roster (it replaces the whole roster, so include every team).
 - A per-match result screenshot (team placements and kills for one match) goes through add_match_results. It adds to the overall table and updates the winner graphic. Pass each team's placement and finishes; the server works out points.
 - A screenshot of an overall points table that already has totals goes through set_standings, which replaces the whole table.
 - Use set_winner only when the operator asks to change the winner graphic directly.
@@ -31,7 +40,7 @@ How to work:
 const TOOLS = [
   {
     name: "get_tables",
-    description: "Read the current overall standings (ranked, with totals), the winner graphic, and which match numbers have already been applied.",
+    description: "Read the roster (teams and player IGNs), the current overall standings (ranked, with totals), the winner graphic, and which match numbers have already been applied.",
     input_schema: { type: "object", properties: {}, additionalProperties: false },
     strict: true,
   },
@@ -65,7 +74,7 @@ const TOOLS = [
   },
   {
     name: "set_standings",
-    description: "Replace the whole overall standings table (use for screenshots of a full points table). Totals are computed from place + fin.",
+    description: "Replace the whole overall standings table (use for screenshots of a full points table). Totals are computed from place + fin. Each team's most-recent-match placement is kept.",
     input_schema: {
       type: "object",
       properties: {
@@ -80,6 +89,30 @@ const TOOLS = [
               fin: { type: "integer", description: "Total finish points" },
             },
             required: ["name", "wwcd", "place", "fin"],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ["teams"],
+      additionalProperties: false,
+    },
+    strict: true,
+  },
+  {
+    name: "set_roster",
+    description: "Replace the roster: every team's name and its players' in-game names. Teams not yet in the standings are added with 0 points.",
+    input_schema: {
+      type: "object",
+      properties: {
+        teams: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              name: { type: "string" },
+              players: { type: "array", items: { type: "string" }, description: "In-game names" },
+            },
+            required: ["name", "players"],
             additionalProperties: false,
           },
         },
@@ -107,15 +140,14 @@ const TOOLS = [
   },
 ];
 
-const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
-
 async function snapshot() {
-  const [standings, winner, matches] = await Promise.all([
+  const [roster, standings, winner, matches] = await Promise.all([
+    load(KEYS.roster, { teams: [] }),
     load(KEYS.standings, { teams: [] }),
     load(KEYS.winner, null),
     load(KEYS.matches, {}),
   ]);
-  return { standings: ranked(standings.teams), winner, matches_applied: Object.keys(matches).map(Number) };
+  return { roster: roster.teams, standings: ranked(standings.teams), winner, matches_applied: Object.keys(matches).map(Number) };
 }
 
 async function addMatchResults({ match, results, replace }) {
@@ -130,6 +162,11 @@ async function addMatchResults({ match, results, replace }) {
 
   const standings = await load(KEYS.standings, { teams: [] });
   const matches = await load(KEYS.matches, {});
+  const roster = (await load(KEYS.roster, { teams: [] })).teams;
+  if (roster.length) {
+    const unknown = results.filter(r => !roster.some(t => norm(t.name) === norm(r.team))).map(r => r.team);
+    if (unknown.length) throw new Error(`Not in the roster: ${unknown.join(", ")}. Roster teams: ${roster.map(t => t.name).join(", ")}`);
+  }
   const teams = standings.teams.filter(t => t.name);
   const find = name => teams.find(t => norm(t.name) === norm(name));
 
@@ -148,13 +185,17 @@ async function addMatchResults({ match, results, replace }) {
   for (const r of results) {
     if (find(r.team)) continue;
     if (teams.length >= 16) throw new Error(`Table is full (16 teams); no team matches "${r.team}". Existing: ${teams.map(t => t.name).join(", ")}`);
-    teams.push({ name: r.team.trim().slice(0, 40), wwcd: 0, place: 0, fin: 0 });
+    const named = roster.find(t => norm(t.name) === norm(r.team));
+    teams.push({ name: named ? named.name : r.team.trim().slice(0, 40), wwcd: 0, place: 0, fin: 0, last: 0 });
     added.push(r.team);
   }
   apply(results, 1);
   teams.forEach(t => { t.place = Math.max(0, t.place); t.fin = Math.max(0, t.fin); t.wwcd = Math.max(0, t.wwcd); });
 
   matches[match] = results.map(r => ({ team: find(r.team).name, placement: r.placement, finishes: r.finishes }));
+  // tie-breaker: placement in the most recent (highest-numbered) match
+  const latest = matches[Math.max(...Object.keys(matches).map(Number))];
+  teams.forEach(t => { const r = latest.find(x => norm(x.team) === norm(t.name)); t.last = r ? r.placement : 0; });
   await save(KEYS.standings, cleanStandings({ teams }));
   await save(KEYS.matches, matches);
 
@@ -174,10 +215,18 @@ async function runTool(name, input) {
     case "add_match_results":
       return addMatchResults(input);
     case "set_standings": {
-      const data = cleanStandings(input);
-      if (!data) throw new Error("teams must be an array");
+      const prev = (await load(KEYS.standings, { teams: [] })).teams;
+      const data = cleanStandings({
+        teams: input.teams.map(t => ({ ...t, last: (prev.find(p => norm(p.name) === norm(t.name)) || {}).last })),
+      });
       await save(KEYS.standings, data);
       return { ok: true, standings: ranked(data.teams) };
+    }
+    case "set_roster": {
+      const data = cleanRoster(input);
+      await save(KEYS.roster, data);
+      await seedStandings(data);
+      return { ok: true, roster: data.teams };
     }
     case "set_winner": {
       const data = cleanWinner(input);
@@ -250,7 +299,7 @@ export default async function handler(req, res) {
       for (const call of calls) {
         try {
           const out = await runTool(call.name, call.input);
-          if (call.name !== "get_tables") changed.add(call.name === "set_standings" ? "standings" : call.name === "set_winner" ? "winner" : "both");
+          if (call.name !== "get_tables") changed.add(call.name);
           results.push({ type: "tool_result", tool_use_id: call.id, content: JSON.stringify(out) });
         } catch (e) {
           results.push({ type: "tool_result", tool_use_id: call.id, content: e.message, is_error: true });

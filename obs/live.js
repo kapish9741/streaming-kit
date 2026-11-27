@@ -23,7 +23,8 @@
       const rows = data.teams
         .filter(t => t.name)
         .map(t => ({ ...t, total: t.place + t.fin }))
-        .sort((a, b) => b.total - a.total || b.wwcd - a.wwcd || b.place - a.place || b.fin - a.fin);
+        .sort((a, b) => b.total - a.total || b.wwcd - a.wwcd || b.place - a.place || b.fin - a.fin ||
+          (a.last || 99) - (b.last || 99));
       for (let i = 0; i < 16; i++) {
         const p = "t" + String(i + 1).padStart(2, "0"), t = rows[i];
         document.getElementById("std-row-" + (i + 1)).style.visibility = t ? "" : "hidden";
