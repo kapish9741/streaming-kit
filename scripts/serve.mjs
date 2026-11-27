@@ -1,6 +1,6 @@
 // Local stand-in for the Vercel deployment: serves obs/ (plus assets/ and compositions/)
 // at the site root and runs the api/*.js handlers. Redis is emulated with .local/db.json.
-// The AI agent needs ANTHROPIC_API_KEY (or an `ant auth login` profile).
+// CSV import needs GROQ_API_KEY.
 import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";

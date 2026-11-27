@@ -10,6 +10,6 @@
     "publish": "npx --yes hyperframes@0.9.86 publish"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.14.0"
+    "groq-sdk": "^1.6.0"
   }
 }
