@@ -70,6 +70,44 @@ export function cleanRoster(body) {
   };
 }
 
+// How many in-game names two player lists share.
+export const overlap = (a, b) => { const s = new Set(a.map(norm)); return b.filter(p => s.has(norm(p))).length; };
+
+// Rename teams everywhere their name is stored: standings, match log, winner graphic.
+export async function renameTeams(pairs) {
+  const to = new Map(pairs.map(([from, name]) => [norm(from), name]));
+  const r = name => to.get(norm(name)) ?? name;
+  const [standings, matches, winner] = await Promise.all([
+    load(KEYS.standings, { teams: [] }), load(KEYS.matches, {}), load(KEYS.winner, null),
+  ]);
+  standings.teams.forEach(t => { t.name = r(t.name); });
+  Object.values(matches).forEach(rows => rows.forEach(x => { x.team = r(x.team); }));
+  await save(KEYS.standings, standings);
+  await save(KEYS.matches, matches);
+  if (winner) await save(KEYS.winner, { ...winner, team: r(winner.team) });
+}
+
+// Save a new roster. A team that shares players with an old roster team that is no
+// longer listed (e.g. a placeholder "TEAM 03") takes over its points under the new name.
+export async function applyRoster(roster) {
+  const old = (await load(KEYS.roster, { teams: [] })).teams;
+  const listed = new Set(roster.teams.map(t => norm(t.name)));
+  const renames = [];
+  for (const t of roster.teams) {
+    if (old.some(o => norm(o.name) === norm(t.name))) continue;
+    let best = null, most = 0;
+    for (const o of old) {
+      const k = overlap(o.players, t.players);
+      if (k > most && !listed.has(norm(o.name)) && !renames.some(([from]) => from === o.name)) { best = o; most = k; }
+    }
+    if (best) renames.push([best.name, t.name]);
+  }
+  if (renames.length) await renameTeams(renames);
+  await save(KEYS.roster, roster);
+  await seedStandings(roster);
+  return { ...roster, renamed: renames.map(([from, to]) => ({ from, to })) };
+}
+
 // Make sure every roster team has a row in the standings (with 0 points).
 export async function seedStandings(roster) {
   const standings = await load(KEYS.standings, { teams: [] });
@@ -103,7 +141,7 @@ export function ranked(teams) {
 }
 
 // GET is public (OBS reads it); PUT needs the admin password.
-export function tableHandler(key, clean, empty, afterSave) {
+export function tableHandler(key, clean, empty, store = data => save(key, data)) {
   return async function handler(req, res) {
     res.setHeader("Cache-Control", "no-store");
     if (!configured()) return res.status(503).json({ error: "Storage is not connected" });
@@ -112,9 +150,7 @@ export function tableHandler(key, clean, empty, afterSave) {
       if (!authorized(req)) return res.status(401).json({ error: "Wrong password" });
       const data = clean(req.body);
       if (!data) return res.status(400).json({ error: "Invalid body" });
-      await save(key, data);
-      if (afterSave) await afterSave(data);
-      return res.status(200).json(data);
+      return res.status(200).json(await store(data));
     }
     res.setHeader("Allow", "GET, PUT");
     return res.status(405).json({ error: "Method not allowed" });

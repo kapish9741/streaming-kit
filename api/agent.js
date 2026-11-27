@@ -4,8 +4,8 @@
 // Files API so the history only carries file ids.
 import Anthropic, { toFile } from "@anthropic-ai/sdk";
 import {
-  KEYS, authorized, cleanRoster, cleanStandings, cleanWinner, configured, load, norm, placementPoints,
-  ranked, save, seedStandings,
+  KEYS, applyRoster, authorized, cleanRoster, cleanStandings, cleanWinner, configured, load, norm, overlap,
+  placementPoints, ranked, save,
 } from "./_store.js";
 
 const MAX_STEPS = 12;
@@ -26,9 +26,9 @@ Scoring rules:
 
 How to work:
 - Call get_tables first so you know the roster, the current team names and which matches are already applied.
-- Result screenshots often show players' IGNs instead of team names. Use the roster to work out each player's team; a team's finishes are the sum of its players' kills. IGNs in screenshots can be cut off or have clan tags or odd characters, so match on the clearly recognisable part. If an IGN does not match any roster player, ask instead of guessing.
-- When a roster exists, only report results for roster teams, using the roster's team name.
-- When the operator gives you team names and player IGNs, save them with set_roster (it replaces the whole roster, so include every team).
+- Result screenshots may show team names, players' IGNs, or both. For each squad pass the team name if one is shown (otherwise an empty string) and every player IGN you can read. A squad's finishes are the sum of its players' kills. When an IGN is clearly a roster player (cut off, clan tag, odd characters), spell it exactly as in the roster.
+- The server maps each squad to a roster team by name or by its players. A squad it cannot map becomes a new placeholder team (TEAM 01, TEAM 02, ...) with those players, so the same squad lands on the same team in later matches. Name any new teams and their players in your reply.
+- When the operator gives the real team names and IGNs, save them with set_roster (it replaces the whole roster, so include every team). Placeholder teams that share players with a new team are renamed to it automatically, keeping their points.
 - A per-match result screenshot (team placements and kills for one match) goes through add_match_results. It adds to the overall table and updates the winner graphic. Pass each team's placement and finishes; the server works out points.
 - A screenshot of an overall points table that already has totals goes through set_standings, which replaces the whole table.
 - Use set_winner only when the operator asks to change the winner graphic directly.
@@ -46,7 +46,7 @@ const TOOLS = [
   },
   {
     name: "add_match_results",
-    description: "Apply one match's results. Adds place points, finishes and WWCD to each team in the overall standings, records the match so it is not applied twice, and sets the winner graphic to the 1st-place team. Teams not yet in the table are added if there is room (16 max).",
+    description: "Apply one match's results. Maps each squad to a roster team by name or players (creating a placeholder team for unknown squads), adds place points, finishes and WWCD to the overall standings, records the match so it is not applied twice, and sets the winner graphic to the 1st-place team. 16 teams max.",
     input_schema: {
       type: "object",
       properties: {
@@ -57,11 +57,12 @@ const TOOLS = [
           items: {
             type: "object",
             properties: {
-              team: { type: "string" },
+              team: { type: "string", description: "Team name if the screenshot shows one, otherwise empty" },
+              players: { type: "array", items: { type: "string" }, description: "Player IGNs in this squad that you can read" },
               placement: { type: "integer", description: "Finishing position, 1 = winner" },
-              finishes: { type: "integer", description: "Kills in this match" },
+              finishes: { type: "integer", description: "Squad's total kills in this match" },
             },
-            required: ["team", "placement", "finishes"],
+            required: ["team", "players", "placement", "finishes"],
             additionalProperties: false,
           },
         },
@@ -100,7 +101,7 @@ const TOOLS = [
   },
   {
     name: "set_roster",
-    description: "Replace the roster: every team's name and its players' in-game names. Teams not yet in the standings are added with 0 points.",
+    description: "Replace the roster: every team's name and its players' in-game names. A team sharing players with a placeholder team takes over its name and points; teams not yet in the standings are added with 0 points.",
     input_schema: {
       type: "object",
       properties: {
@@ -150,23 +151,61 @@ async function snapshot() {
   return { roster: roster.teams, standings: ranked(standings.teams), winner, matches_applied: Object.keys(matches).map(Number) };
 }
 
-async function addMatchResults({ match, results, replace }) {
+// Map each squad to a roster team: by team name, then by shared players, else a new team
+// (named from the screenshot, or a placeholder "TEAM NN"). Mutates `roster`.
+function resolveTeams(results, roster) {
+  const taken = new Set(roster.map(t => norm(t.name)));
+  const placeholder = () => {
+    for (let i = 1; ; i++) {
+      const name = "TEAM " + String(i).padStart(2, "0");
+      if (!taken.has(norm(name))) return name;
+    }
+  };
+  const created = [];
+  const rows = results.map(r => {
+    const name = r.team.trim(), players = r.players.map(p => p.trim()).filter(Boolean);
+    let team = name && roster.find(t => norm(t.name) === norm(name));
+    if (!team && players.length) {
+      let most = 0;
+      for (const t of roster) {
+        const k = overlap(t.players, players);
+        if (k > most) { most = k; team = t; }
+      }
+    }
+    if (!team) {
+      if (!name && !players.length) throw new Error(`placement ${r.placement}: give a team name or player IGNs`);
+      if (roster.length >= 16) throw new Error(`Roster is full (16 teams); cannot add ${name || players.join(", ")}`);
+      team = { name: name.slice(0, 40) || placeholder(), players: [] };
+      taken.add(norm(team.name));
+      roster.push(team);
+      created.push(team);
+    }
+    // remember IGNs not yet on any team (new squads, subs)
+    for (const p of players) {
+      if (!roster.some(t => t.players.some(q => norm(q) === norm(p)))) team.players.push(p);
+    }
+    return { team: team.name, placement: r.placement, finishes: r.finishes };
+  });
+  return { rows, created };
+}
+
+async function addMatchResults({ match, results: squads, replace }) {
   if (!Number.isInteger(match) || match < 1) throw new Error("match must be a positive integer");
-  if (!results.length) throw new Error("results is empty");
+  if (!squads.length) throw new Error("results is empty");
+  const rosterDoc = await load(KEYS.roster, { teams: [] });
+  const roster = rosterDoc.teams;
+  const { rows: results, created } = resolveTeams(squads, roster);
   const places = results.map(r => r.placement);
   if (places.some(p => !Number.isInteger(p) || p < 1) || new Set(places).size !== places.length) {
     throw new Error("placements must be unique positive integers");
   }
   if (results.some(r => !Number.isInteger(r.finishes) || r.finishes < 0)) throw new Error("finishes must be non-negative integers");
-  if (new Set(results.map(r => norm(r.team))).size !== results.length) throw new Error("the same team appears twice");
+  if (new Set(results.map(r => norm(r.team))).size !== results.length) {
+    throw new Error("two squads mapped to the same team: " + results.map(r => r.team).join(", "));
+  }
 
   const standings = await load(KEYS.standings, { teams: [] });
   const matches = await load(KEYS.matches, {});
-  const roster = (await load(KEYS.roster, { teams: [] })).teams;
-  if (roster.length) {
-    const unknown = results.filter(r => !roster.some(t => norm(t.name) === norm(r.team))).map(r => r.team);
-    if (unknown.length) throw new Error(`Not in the roster: ${unknown.join(", ")}. Roster teams: ${roster.map(t => t.name).join(", ")}`);
-  }
   const teams = standings.teams.filter(t => t.name);
   const find = name => teams.find(t => norm(t.name) === norm(name));
 
@@ -196,6 +235,7 @@ async function addMatchResults({ match, results, replace }) {
   // tie-breaker: placement in the most recent (highest-numbered) match
   const latest = matches[Math.max(...Object.keys(matches).map(Number))];
   teams.forEach(t => { const r = latest.find(x => norm(x.team) === norm(t.name)); t.last = r ? r.placement : 0; });
+  await save(KEYS.roster, cleanRoster({ teams: roster }));
   await save(KEYS.standings, cleanStandings({ teams }));
   await save(KEYS.matches, matches);
 
@@ -205,7 +245,7 @@ async function addMatchResults({ match, results, replace }) {
       tag: `MATCH ${match} WINNER`, team: find(first.team).name, finishes: first.finishes, place: placementPoints(1),
     }));
   }
-  return { ok: true, match, new_teams: added, winner_updated: Boolean(first), standings: ranked(teams) };
+  return { ok: true, match, new_teams: created, winner_updated: Boolean(first), standings: ranked(teams) };
 }
 
 async function runTool(name, input) {
@@ -223,10 +263,8 @@ async function runTool(name, input) {
       return { ok: true, standings: ranked(data.teams) };
     }
     case "set_roster": {
-      const data = cleanRoster(input);
-      await save(KEYS.roster, data);
-      await seedStandings(data);
-      return { ok: true, roster: data.teams };
+      const data = await applyRoster(cleanRoster(input));
+      return { ok: true, roster: data.teams, renamed: data.renamed };
     }
     case "set_winner": {
       const data = cleanWinner(input);

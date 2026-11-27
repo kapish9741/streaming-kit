@@ -1,4 +1,4 @@
-import { KEYS, cleanRoster, seedStandings, tableHandler } from "./_store.js";
+import { KEYS, applyRoster, cleanRoster, tableHandler } from "./_store.js";
 
-// Saving the roster also adds any new team to the standings with 0 points.
-export default tableHandler(KEYS.roster, cleanRoster, { teams: [] }, seedStandings);
+// Saving the roster renames placeholder teams it replaces and adds new teams to the standings.
+export default tableHandler(KEYS.roster, cleanRoster, { teams: [] }, applyRoster);
