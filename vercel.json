@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "",
-  "buildCommand": "",
-  "outputDirectory": "obs",
+  "buildCommand": "rm -rf public && cp -R obs public && cp -R assets compositions public/",
+  "outputDirectory": "public",
   "cleanUrls": true
 }
