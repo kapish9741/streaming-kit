@@ -4,79 +4,174 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex" />
-  <title>CCT Points Admin</title>
+  <title>CCT Score Desk</title>
   <style>
-    :root { --bg:#032a35; --ink:#fff; --muted:#9fc1c9; --red:#f02d3a; --card:#05404f; --line:#135968; }
+    :root { --bg:#032a35; --ink:#fff; --muted:#9fc1c9; --red:#f02d3a; --card:#05404f; --line:#135968; --err:#ff8a92; }
     * { box-sizing:border-box; }
     body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.4 system-ui, sans-serif; }
-    main { max-width:820px; margin:0 auto; padding:32px 16px 64px; }
-    h1 { margin:0 0 4px; font-size:26px; }
-    p { color:var(--muted); margin:0 0 20px; }
-    .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:0 0 16px; }
-    input { font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:6px; padding:8px 10px; width:100%; }
-    input:focus { outline:2px solid var(--red); outline-offset:-1px; }
+    header { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; padding:16px; border-bottom:1px solid var(--line); }
+    header h1 { margin:0; font-size:20px; flex:1 1 auto; }
+    main { display:grid; grid-template-columns:minmax(0,420px) minmax(0,1fr); gap:24px; padding:16px; max-width:1400px; margin:0 auto; }
+    @media (max-width:900px) { main { grid-template-columns:minmax(0,1fr); } }
+    h2 { margin:0 0 4px; font-size:18px; }
+    p.hint { color:var(--muted); margin:0 0 14px; font-size:14px; }
+    section + section { margin-top:32px; }
+    input, textarea { font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:6px; padding:8px 10px; width:100%; }
+    input:focus, textarea:focus { outline:2px solid var(--red); outline-offset:-1px; }
     input[type=number] { text-align:center; }
-    #pw { max-width:240px; }
+    #pw { max-width:220px; }
     button { font:inherit; font-weight:700; color:var(--ink); background:var(--red); border:0; border-radius:6px; padding:9px 18px; cursor:pointer; }
     button.ghost { background:transparent; border:1px solid var(--line); }
     button:disabled { opacity:.5; cursor:default; }
-    #status { color:var(--muted); min-height:1.4em; }
-    #status.err { color:#ff8a92; }
+    .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:0 0 12px; }
+    .status { color:var(--muted); min-height:1.4em; font-size:14px; }
+    .status.err { color:var(--err); }
+
+    /* chat */
+    .chat { position:sticky; top:16px; display:flex; flex-direction:column; height:calc(100vh - 110px); min-height:520px; background:var(--card); border:1px solid var(--line); border-radius:10px; }
+    @media (max-width:900px) { .chat { position:static; height:70vh; } }
+    .chat-head { display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--line); }
+    .chat-head h2 { flex:1; margin:0; }
+    .chat-head button { padding:5px 12px; font-size:13px; }
+    #log { flex:1; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px; }
+    .msg { max-width:88%; padding:9px 12px; border-radius:10px; white-space:pre-wrap; word-wrap:break-word; }
+    .msg.user { align-self:flex-end; background:var(--red); }
+    .msg.ai { align-self:flex-start; background:var(--bg); border:1px solid var(--line); }
+    .msg.err { align-self:flex-start; color:var(--err); border:1px solid var(--err); background:transparent; }
+    .msg .imgs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:6px; }
+    .msg .imgs img { width:96px; height:64px; object-fit:cover; border-radius:4px; }
+    .msg .note { font-size:12px; opacity:.8; }
+    .empty { color:var(--muted); font-size:14px; margin:auto; text-align:center; max-width:300px; }
+    .composer { border-top:1px solid var(--line); padding:10px; }
+    .composer.drag { outline:2px dashed var(--red); outline-offset:-4px; }
+    #thumbs { display:flex; flex-wrap:wrap; gap:6px; }
+    #thumbs:not(:empty) { margin-bottom:8px; }
+    .thumb { position:relative; }
+    .thumb img { width:72px; height:48px; object-fit:cover; border-radius:4px; display:block; }
+    .thumb button { position:absolute; top:-6px; right:-6px; width:20px; height:20px; padding:0; border-radius:50%; font-size:12px; line-height:20px; }
+    .composer-row { display:flex; gap:8px; align-items:flex-end; }
+    #msg { resize:none; min-height:42px; max-height:140px; }
+    #attach { padding:9px 12px; white-space:nowrap; }
+
+    /* tables */
     .wrap { overflow-x:auto; }
-    table { width:100%; min-width:560px; border-collapse:separate; border-spacing:0 6px; }
+    table { width:100%; min-width:520px; border-collapse:separate; border-spacing:0 6px; }
     th { color:var(--muted); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; text-align:center; padding:0 4px; }
     th:nth-child(2) { text-align:left; }
     td { padding:0 4px; }
-    td.rk, td.tot { text-align:center; font-weight:700; width:52px; }
+    td.rk, td.tot { text-align:center; font-weight:700; width:48px; }
     td.rk { background:var(--red); border-radius:6px; }
     td.rk:empty { background:transparent; }
-    td.num { width:84px; }
+    td.num { width:80px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:10px; }
+    .grid label { display:block; color:var(--muted); font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+    .grid label input { margin-top:4px; }
+    .grid .wide { grid-column:1 / -1; }
+    .total { font-size:28px; font-weight:700; padding:2px 0; }
   </style>
 </head>
 <body>
+  <header>
+    <h1>CCT score desk</h1>
+    <input id="pw" type="password" placeholder="Admin password" autocomplete="current-password" />
+  </header>
   <main>
-    <h1>Overall standings</h1>
-    <p>Total = place points + finish points. The graphic sorts by total, then WWCD, place and finishes, and shows the new numbers on its next loop. Teams with no name are hidden.</p>
-    <div class="bar">
-      <input id="pw" type="password" placeholder="Admin password" autocomplete="current-password" />
-      <button id="save">Save</button>
-      <button id="sort" class="ghost" type="button">Sort rows by rank</button>
-      <span id="status"></span>
+    <div class="chat">
+      <div class="chat-head">
+        <h2>AI scorekeeper</h2>
+        <button id="newchat" class="ghost" type="button">New chat</button>
+      </div>
+      <div id="log"></div>
+      <div class="composer" id="composer">
+        <div id="thumbs"></div>
+        <div class="composer-row">
+          <button id="attach" class="ghost" type="button" title="Attach screenshots" aria-label="Attach screenshots">+ Image</button>
+          <textarea id="msg" rows="1" placeholder="e.g. Match 3 results"></textarea>
+          <button id="send" type="button">Send</button>
+        </div>
+        <input id="file" type="file" accept="image/*" multiple hidden />
+      </div>
     </div>
-    <div class="wrap">
-      <table>
-        <thead><tr><th>#</th><th>Team</th><th>WWCD</th><th>Place</th><th>Fin</th><th>Total</th></tr></thead>
-        <tbody id="rows"></tbody>
-      </table>
+
+    <div>
+      <section>
+        <h2>Overall standings</h2>
+        <p class="hint">Total = place + finish points. The graphic ranks by total, then WWCD, place and finishes. Rows without a team name are hidden.</p>
+        <div class="bar">
+          <button id="saveStd">Save standings</button>
+          <button id="sort" class="ghost" type="button">Sort rows by rank</button>
+          <span id="stdStatus" class="status"></span>
+        </div>
+        <div class="wrap">
+          <table>
+            <thead><tr><th>#</th><th>Team</th><th>WWCD</th><th>Place</th><th>Fin</th><th>Total</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2>Match winner</h2>
+        <p class="hint">Shown on the winner graphic. Total = finishes + place points.</p>
+        <div class="grid" id="winner">
+          <label class="wide">Banner<input id="w-tag" maxlength="40" placeholder="MATCH 1 WINNER" /></label>
+          <label class="wide">Team<input id="w-team" maxlength="40" /></label>
+          <label>Finishes<input id="w-finishes" type="number" min="0" inputmode="numeric" /></label>
+          <label>Place pts<input id="w-place" type="number" min="0" inputmode="numeric" /></label>
+          <label>Total<div class="total" id="w-total">0</div></label>
+        </div>
+        <div class="bar" style="margin-top:14px">
+          <button id="saveWin">Save winner</button>
+          <span id="winStatus" class="status"></span>
+        </div>
+      </section>
     </div>
   </main>
+
   <script>
-    const rows = document.getElementById("rows"), status = document.getElementById("status");
-    const pw = document.getElementById("pw"), saveBtn = document.getElementById("save");
-    try { pw.value = localStorage.getItem("cct-admin-pw") || ""; } catch (e) {}
+    const $ = id => document.getElementById(id);
+    const pw = $("pw");
+    const store = {
+      get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+      set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} },
+    };
+    pw.value = store.get("cct-admin-pw") || "";
+    pw.addEventListener("change", () => store.set("cct-admin-pw", pw.value));
 
-    function say(msg, err) { status.textContent = msg; status.className = err ? "err" : ""; }
     const n = v => Math.max(0, Math.trunc(Number(v)) || 0);
+    function say(el, msg, err) { el.textContent = msg; el.className = "status" + (err ? " err" : ""); }
 
-    function render(teams) {
+    async function api(path, opts = {}) {
+      const r = await fetch(path, {
+        cache: "no-store",
+        ...opts,
+        headers: { "Content-Type": "application/json", "X-Admin-Password": pw.value, ...(opts.headers || {}) },
+      });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || "Request failed (" + r.status + ")");
+      return data;
+    }
+
+    /* ---------- standings ---------- */
+    const rows = $("rows");
+    function renderStandings(teams) {
       rows.innerHTML = "";
       for (let i = 0; i < 16; i++) {
         const t = teams[i] || { name: "", wwcd: 0, place: 0, fin: 0 };
         const tr = document.createElement("tr");
-        tr.innerHTML = '<td class="rk"></td><td><input class="name" maxlength="40"></td>' +
-          '<td class="num"><input class="wwcd" type="number" min="0" inputmode="numeric"></td>' +
-          '<td class="num"><input class="place" type="number" min="0" inputmode="numeric"></td>' +
-          '<td class="num"><input class="fin" type="number" min="0" inputmode="numeric"></td><td class="tot"></td>';
+        tr.innerHTML = '<td class="rk"></td><td><input class="name" maxlength="40" aria-label="Team name"></td>' +
+          '<td class="num"><input class="wwcd" type="number" min="0" inputmode="numeric" aria-label="WWCD"></td>' +
+          '<td class="num"><input class="place" type="number" min="0" inputmode="numeric" aria-label="Place points"></td>' +
+          '<td class="num"><input class="fin" type="number" min="0" inputmode="numeric" aria-label="Finish points"></td><td class="tot"></td>';
         tr.querySelector(".name").value = t.name;
         tr.querySelector(".wwcd").value = t.wwcd;
         tr.querySelector(".place").value = t.place;
         tr.querySelector(".fin").value = t.fin;
         rows.appendChild(tr);
       }
-      update();
+      updateRanks();
     }
-
-    function read() {
+    function readStandings() {
       return [...rows.children].map(tr => ({
         name: tr.querySelector(".name").value.trim(),
         wwcd: n(tr.querySelector(".wwcd").value),
@@ -84,52 +179,192 @@
         fin: n(tr.querySelector(".fin").value),
       }));
     }
-
     const cmp = (a, b) => (b.place + b.fin) - (a.place + a.fin) || b.wwcd - a.wwcd || b.place - a.place || b.fin - a.fin;
-
-    function update() {
-      const teams = read();
+    function updateRanks() {
+      const teams = readStandings();
       const order = teams.map((t, i) => ({ ...t, i })).filter(t => t.name).sort(cmp);
       [...rows.children].forEach((tr, i) => {
-        const t = teams[i], r = order.findIndex(o => o.i === i);
+        const r = order.findIndex(o => o.i === i);
         tr.querySelector(".rk").textContent = r < 0 ? "" : r + 1;
-        tr.querySelector(".tot").textContent = t.place + t.fin;
+        tr.querySelector(".tot").textContent = teams[i].place + teams[i].fin;
+      });
+    }
+    rows.addEventListener("input", updateRanks);
+    $("sort").onclick = () => {
+      const teams = readStandings();
+      renderStandings(teams.filter(t => t.name).sort(cmp).concat(teams.filter(t => !t.name)));
+    };
+    $("saveStd").onclick = async () => {
+      const btn = $("saveStd"), st = $("stdStatus");
+      btn.disabled = true; say(st, "Saving…");
+      try {
+        const data = await api("/api/standings", { method: "PUT", body: JSON.stringify({ teams: readStandings() }) });
+        store.set("cct-admin-pw", pw.value);
+        say(st, "Saved " + new Date(data.updatedAt).toLocaleTimeString());
+      } catch (e) { say(st, e.message, true); }
+      btn.disabled = false;
+    };
+
+    /* ---------- winner ---------- */
+    function renderWinner(w) {
+      w = w || {};
+      $("w-tag").value = w.tag || "";
+      $("w-team").value = w.team || "";
+      $("w-finishes").value = w.finishes || 0;
+      $("w-place").value = w.place || 0;
+      updateWinnerTotal();
+    }
+    function updateWinnerTotal() { $("w-total").textContent = n($("w-finishes").value) + n($("w-place").value); }
+    $("winner").addEventListener("input", updateWinnerTotal);
+    $("saveWin").onclick = async () => {
+      const btn = $("saveWin"), st = $("winStatus");
+      btn.disabled = true; say(st, "Saving…");
+      try {
+        const data = await api("/api/winner", {
+          method: "PUT",
+          body: JSON.stringify({ tag: $("w-tag").value, team: $("w-team").value, finishes: $("w-finishes").value, place: $("w-place").value }),
+        });
+        store.set("cct-admin-pw", pw.value);
+        say(st, "Saved " + new Date(data.updatedAt).toLocaleTimeString());
+      } catch (e) { say(st, e.message, true); }
+      btn.disabled = false;
+    };
+
+    /* ---------- AI chat ---------- */
+    const log = $("log"), msg = $("msg"), sendBtn = $("send");
+    let history = [];
+    let pending = []; // { media_type, data, url }
+    try { history = JSON.parse(store.get("cct-agent-history") || "[]"); } catch (e) { history = []; }
+
+    function bubble(kind, text, images, note) {
+      log.querySelector(".empty")?.remove();
+      const el = document.createElement("div");
+      el.className = "msg " + kind;
+      if (images && images.length) {
+        const box = document.createElement("div");
+        box.className = "imgs";
+        images.forEach(src => { const img = document.createElement("img"); img.src = src; img.alt = "Screenshot"; box.appendChild(img); });
+        el.appendChild(box);
+      }
+      if (text) el.appendChild(document.createTextNode(text));
+      if (note) { const s = document.createElement("div"); s.className = "note"; s.textContent = note; el.appendChild(s); }
+      log.appendChild(el);
+      log.scrollTop = log.scrollHeight;
+      return el;
+    }
+    function renderHistory() {
+      log.innerHTML = "";
+      for (const m of history) {
+        const blocks = typeof m.content === "string" ? [{ type: "text", text: m.content }] : m.content;
+        const text = blocks.filter(b => b.type === "text").map(b => b.text).join("\n").trim();
+        if (m.role === "user") {
+          const imgs = blocks.filter(b => b.type === "image").length;
+          if (text || imgs) bubble("user", text, null, imgs ? imgs + " screenshot" + (imgs > 1 ? "s" : "") : "");
+        } else if (m.role === "assistant" && text) {
+          bubble("ai", text);
+        }
+      }
+      if (!log.children.length) {
+        log.innerHTML = '<div class="empty">Drop, paste or attach match screenshots and say which match it is. The AI updates the tables and the graphics pick up the change on their next loop.</div>';
+      }
+    }
+
+    function resize(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, 1568 / Math.max(img.width, img.height));
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          const url = c.toDataURL("image/jpeg", 0.9);
+          URL.revokeObjectURL(img.src);
+          resolve({ media_type: "image/jpeg", data: url.split(",")[1], url });
+        };
+        img.onerror = () => reject(new Error("Could not read " + file.name));
+        img.src = URL.createObjectURL(file);
+      });
+    }
+    async function addFiles(files) {
+      for (const f of files) {
+        if (!f.type.startsWith("image/")) continue;
+        try { pending.push(await resize(f)); } catch (e) { bubble("err", e.message); }
+      }
+      renderThumbs();
+    }
+    function renderThumbs() {
+      const box = $("thumbs");
+      box.innerHTML = "";
+      pending.forEach((p, i) => {
+        const d = document.createElement("div");
+        d.className = "thumb";
+        d.innerHTML = '<img alt="Attached screenshot"><button type="button" aria-label="Remove">×</button>';
+        d.querySelector("img").src = p.url;
+        d.querySelector("button").onclick = () => { pending.splice(i, 1); renderThumbs(); };
+        box.appendChild(d);
       });
     }
 
-    rows.addEventListener("input", update);
-    document.getElementById("sort").onclick = () => {
-      const teams = read();
-      render(teams.filter(t => t.name).sort(cmp).concat(teams.filter(t => !t.name)));
-    };
+    $("attach").onclick = () => $("file").click();
+    $("file").onchange = e => { addFiles([...e.target.files]); e.target.value = ""; };
+    document.addEventListener("paste", e => {
+      const files = [...(e.clipboardData?.files || [])].filter(f => f.type.startsWith("image/"));
+      if (files.length) { e.preventDefault(); addFiles(files); }
+    });
+    const composer = $("composer");
+    ["dragenter", "dragover"].forEach(t => composer.addEventListener(t, e => { e.preventDefault(); composer.classList.add("drag"); }));
+    ["dragleave", "drop"].forEach(t => composer.addEventListener(t, e => { e.preventDefault(); composer.classList.remove("drag"); }));
+    composer.addEventListener("drop", e => addFiles([...e.dataTransfer.files]));
+    msg.addEventListener("input", () => { msg.style.height = "auto"; msg.style.height = msg.scrollHeight + "px"; });
+    msg.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
+    sendBtn.onclick = send;
+    $("newchat").onclick = () => { history = []; store.set("cct-agent-history", null); renderHistory(); };
 
-    saveBtn.onclick = async () => {
-      saveBtn.disabled = true; say("Saving…");
+    async function send() {
+      const text = msg.value.trim();
+      if (sendBtn.disabled || (!text && !pending.length)) return;
+      const images = pending; pending = [];
+      renderThumbs();
+      msg.value = ""; msg.style.height = "";
+      bubble("user", text, images.map(i => i.url));
+      const wait = bubble("ai", images.length ? "Reading screenshots…" : "Thinking…");
+      sendBtn.disabled = true;
       try {
-        const r = await fetch("/api/standings", {
-          method: "PUT",
-          headers: { "Content-Type": "application/json", "X-Admin-Password": pw.value },
-          body: JSON.stringify({ teams: read() }),
+        const data = await api("/api/agent", {
+          method: "POST",
+          body: JSON.stringify({ history, text, images: images.map(({ media_type, data }) => ({ media_type, data })) }),
         });
-        const data = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(data.error || "Save failed (" + r.status + ")");
-        try { localStorage.setItem("cct-admin-pw", pw.value); } catch (e) {}
-        say("Saved " + new Date(data.updatedAt).toLocaleTimeString());
-      } catch (e) { say(e.message, true); }
-      saveBtn.disabled = false;
-    };
+        store.set("cct-admin-pw", pw.value);
+        history = data.history;
+        store.set("cct-agent-history", JSON.stringify(history));
+        wait.remove();
+        bubble("ai", data.reply || "Done.", null, data.changed.length ? "Tables updated" : "");
+        if (data.changed.length) {
+          renderStandings(data.standings);
+          renderWinner(data.winner);
+          say($("stdStatus"), "Updated by AI " + new Date().toLocaleTimeString());
+        }
+      } catch (e) {
+        wait.remove();
+        bubble("err", e.message);
+        pending = images.concat(pending); renderThumbs();
+        if (!msg.value) msg.value = text;
+      }
+      sendBtn.disabled = false;
+    }
 
+    /* ---------- initial load ---------- */
+    renderHistory();
     (async () => {
       const blank = Array.from({ length: 16 }, (_, i) => ({ name: "TEAM " + String(i + 1).padStart(2, "0"), wwcd: 0, place: 0, fin: 0 }));
       try {
-        const r = await fetch("/api/standings", { cache: "no-store" });
-        const data = await r.json();
-        if (!r.ok) throw new Error(data.error);
-        render(data.teams.length ? data.teams : blank);
-        if (data.updatedAt) say("Last saved " + new Date(data.updatedAt).toLocaleString());
+        const [std, win] = await Promise.all([api("/api/standings"), api("/api/winner")]);
+        renderStandings(std.teams.length ? std.teams : blank);
+        renderWinner(win);
+        if (std.updatedAt) say($("stdStatus"), "Last saved " + new Date(std.updatedAt).toLocaleString());
       } catch (e) {
-        render(blank);
-        say("Could not load saved table: " + (e.message || "network error"), true);
+        renderStandings(blank); renderWinner(null);
+        say($("stdStatus"), "Could not load saved data: " + e.message, true);
       }
     })();
   </script>

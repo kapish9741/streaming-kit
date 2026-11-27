@@ -6,3 +6,4 @@ renders/
 *.zip
 .vercel
 public/
+.local/

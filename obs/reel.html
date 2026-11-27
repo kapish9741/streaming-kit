@@ -8,8 +8,9 @@
     video, iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; }
   </style>
 </head>
-<body data-playlist="schedule,live:standings,winner">
-  <iframe id="live" src="standings.html?embed" style="opacity:0"></iframe>
+<body data-playlist="schedule,live:standings,live:winner">
+  <iframe id="live-standings" src="standings.html?embed" style="opacity:0"></iframe>
+  <iframe id="live-winner" src="winner.html?embed" style="opacity:0"></iframe>
   <video id="a" muted playsinline preload="auto"></video>
   <video id="b" muted playsinline preload="auto"></video>
   <script src="player.js"></script>

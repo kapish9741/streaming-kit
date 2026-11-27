@@ -1,13 +1,13 @@
 // Plays a list of clips forever with no gap. Two <video> layers take turns:
 // the next clip is loaded and paused on frame 0 while the current one plays.
-// A "live:" entry is a page in the #live iframe that exposes cctPlay(done).
+// A "live:<name>" entry is the page in the #live-<name> iframe, which exposes cctPlay(done).
 (function () {
   const list = (document.body.dataset.playlist || "").split(",").map(s => s.trim()).filter(Boolean);
   const layers = [document.getElementById("a"), document.getElementById("b")];
-  const frame = document.getElementById("live");
+  const frames = [...document.querySelectorAll("iframe")];
   const isLive = s => s.startsWith("live:");
   function load(v, src) { v.dataset.src = src; v.src = "media/" + src + ".webm"; v.load(); }
-  function show(el) { layers.concat(frame || []).forEach(x => { x.style.opacity = x === el ? "1" : "0"; }); }
+  function show(el) { layers.concat(frames).forEach(x => { x.style.opacity = x === el ? "1" : "0"; }); }
   if (list.length === 1) {
     const v = layers[0]; v.loop = true; load(v, list[0]); show(v);
     v.play().catch(() => {}); return;
@@ -19,7 +19,7 @@
   function play(i) {
     const src = list[i], next = (i + 1) % list.length;
     if (isLive(src)) {
-      const w = frame.contentWindow;
+      const frame = document.getElementById("live-" + src.slice(5)), w = frame.contentWindow;
       if (!w.cctPlay) return setTimeout(() => play(i), 100);
       preload(list[next], null);
       show(frame);
